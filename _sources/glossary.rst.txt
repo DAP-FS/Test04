@@ -1,0 +1,7 @@
+Glossary
+========
+**Cluster:** A group of data points that are similar to each other.
+
+**Centroid:** The average position of all points in a cluster.
+
+**Eigenvector:** A direction along which data varies most.

@@ -1,0 +1,504 @@
+===================================================
+Apriori Algorithm: Association Rule Learning
+===================================================
+
+.. admonition:: Chapter Goal 🎯
+   :class: important
+
+   Master how the Apriori algorithm discovers hidden relationships in transactional data using support, confidence, and lift metrics.
+
+---
+
+Intuitive Start: Finding Patterns in Market Baskets
+====================================================
+
+The Supermarket Story 🛒
+------------------------
+
+Imagine you manage a supermarket. You notice that whenever someone buys:
+
+- **Bread** → they often also buy **butter**
+- **Coffee** → they frequently buy **sugar**
+- **Chips** → they usually grab **soda**
+
+These patterns aren't random! Understanding them helps with:
+
+✅ **Product placement** — put related items near each other  
+✅ **Promotions** — bundle frequently purchased combinations  
+✅ **Inventory management** — stock items proportionally  
+✅ **Recommendations** — "Customers who bought X also bought Y"
+
+[web:1][web:7]
+
+**Association rule learning** discovers these hidden relationships automatically by analyzing transaction data. [web:1][web:7]
+
+.. tip:: Key Intuition 💡
+   
+   **Apriori finds rules like "IF {bread, butter} THEN {milk}" by measuring how often items appear together.**
+
+---
+
+The "Market Basket" Concept
+----------------------------
+
+A **market basket** is a collection of items purchased together in a single transaction:
+
+**Example transactions:**
+
+- Transaction 1: {Bread, Butter, Milk}
+- Transaction 2: {Bread, Butter}
+- Transaction 3: {Bread, Milk, Eggs}
+- Transaction 4: {Butter, Milk, Cookies}
+- Transaction 5: {Bread, Butter, Milk, Eggs}
+
+**Question:** Which items frequently appear together? [web:1][web:7]
+
+---
+
+Key Concepts: Support, Confidence, and Lift
+============================================
+
+Three metrics measure the strength of associations:
+
+1. Support: How Popular?
+------------------------
+
+**Support** measures how frequently an itemset appears in all transactions:
+
+.. math::
+
+   \text{Support}(A) = \frac{\text{Transactions containing } A}{\text{Total transactions}}
+
+**Example:**
+
+- Total transactions: 100
+- Transactions with {Bread, Butter}: 40
+
+.. math::
+
+   \text{Support}(\text{Bread, Butter}) = \frac{40}{100} = 0.40 = 40\%
+
+[web:1][web:7]
+
+**Intuition:** Support answers "How common is this combination?"
+
+- High support = frequent pattern (popular)
+- Low support = rare pattern (might be noise)
+
+.. admonition:: Did You Know? 🤔
+   :class: note
+
+   Apriori focuses on **frequent itemsets** (high support) because rare patterns might be coincidental.
+
+---
+
+2. Confidence: How Reliable?
+-----------------------------
+
+**Confidence** measures how often a rule is true:
+
+.. math::
+
+   \text{Confidence}(A \rightarrow B) = \frac{\text{Support}(A \cup B)}{\text{Support}(A)} = P(B|A)
+
+**Example:**
+
+- Support(Bread, Butter) = 40%
+- Support(Bread) = 50%
+
+.. math::
+
+   \text{Confidence}(\text{Bread} \rightarrow \text{Butter}) = \frac{0.40}{0.50} = 0.80 = 80\%
+
+[web:1][web:7]
+
+**Intuition:** "If someone buys bread, there's an 80% chance they'll also buy butter."
+
+- High confidence = strong implication
+- Low confidence = weak/unreliable rule
+
+---
+
+3. Lift: How Interesting?
+--------------------------
+
+**Lift** measures whether items occur together more than expected by chance:
+
+.. math::
+
+   \text{Lift}(A \rightarrow B) = \frac{\text{Support}(A \cup B)}{\text{Support}(A) \times \text{Support}(B)} = \frac{P(A \cap B)}{P(A) \cdot P(B)}
+
+**Example:**
+
+- Support(Bread, Butter) = 40%
+- Support(Bread) = 50%
+- Support(Butter) = 60%
+
+.. math::
+
+   \text{Lift}(\text{Bread} \rightarrow \text{Butter}) = \frac{0.40}{0.50 \times 0.60} = \frac{0.40}{0.30} = 1.33
+
+[web:1][web:7]
+
+**Interpreting Lift:**
+
+- **Lift > 1** → Items occur together **more than expected** (positive association) ✅
+- **Lift = 1** → Items are **independent** (no relationship) 🤷
+- **Lift < 1** → Items occur together **less than expected** (negative association) ❌
+
+.. admonition:: Why Lift Matters 🎯
+   :class: important
+
+   Confidence alone can be misleading! If butter is extremely popular (60% of all transactions), finding it with bread might just be coincidence. **Lift confirms whether the association is genuinely interesting.**
+
+---
+
+Visual Summary: Support, Confidence, Lift
+------------------------------------------
+
+.. tikz:: Visualizing association metrics
+   :align: center
+
+   % Total space (all transactions)
+   \draw[thick] (0,0) rectangle (8,5);
+   \node at (4,4.5) {\textbf{All Transactions}};
+   
+   % Circle A (Bread)
+   \draw[thick, fill=blue!20, opacity=0.5] (2.5,2.5) circle (1.5);
+   \node at (1.5,3.5) {\textbf{A} (Bread)};
+   
+   % Circle B (Butter)
+   \draw[thick, fill=red!20, opacity=0.5] (5,2.5) circle (1.5);
+   \node at (6,3.5) {\textbf{B} (Butter)};
+   
+   % Intersection (A and B)
+   \draw[thick, fill=purple!40, opacity=0.7] (3.75,2.5) ellipse (0.8 and 1.2);
+   \node[white] at (3.75,2.5) {\textbf{A∩B}};
+   
+   % Annotations
+   \node[below] at (2.5,0.3) {Support(A) = \(\frac{|A|}{\text{Total}}\)};
+   \node[below] at (5,0.3) {Support(B) = \(\frac{|B|}{\text{Total}}\)};
+   \node[above] at (3.75,4.8) {Support(A∩B) = \(\frac{|A \cap B|}{\text{Total}}\)};
+   
+   % Formulas
+   \draw[thick, dashed] (7.5,2.5) -- (9,2.5);
+   \node[right, align=left] at (9,3.5) {Confidence(A→B) = \(\frac{\text{Support}(A \cap B)}{\text{Support}(A)}\)};
+   \node[right, align=left] at (9,2) {Lift(A→B) = \(\frac{\text{Support}(A \cap B)}{\text{Support}(A) \times \text{Support}(B)}\)};
+
+The overlap (purple) represents transactions containing both items. [web:6][web:9]
+
+---
+
+The Apriori Algorithm: Step-by-Step Process
+============================================
+
+How Apriori Works
+-----------------
+
+The Apriori algorithm efficiently finds all frequent itemsets using a **bottom-up approach**: [web:1][web:7]
+
+1. **Start with single items** (1-itemsets)
+2. **Find frequent items** (meeting minimum support threshold)
+3. **Combine frequent items** to create larger itemsets
+4. **Prune infrequent combinations** (Apriori principle)
+5. **Repeat** until no more frequent itemsets can be found
+6. **Generate rules** from frequent itemsets
+
+---
+
+The Apriori Principle (Pruning Strategy)
+-----------------------------------------
+
+.. admonition:: Core Insight 🔑
+   :class: important
+
+   **If an itemset is infrequent, all its supersets must also be infrequent.**
+
+**Example:**
+
+- If {Bread, Butter} is infrequent (low support)
+- Then {Bread, Butter, Milk} **must** also be infrequent
+- No need to check {Bread, Butter, Milk}! ✂️
+
+This pruning drastically reduces computation. [web:1][web:7]
+
+---
+
+Step-by-Step Example
+---------------------
+
+**Given transactions:**
+
+.. list-table:: Transaction Database
+   :header-rows: 1
+
+   * - Transaction ID
+     - Items
+   * - T1
+     - {Bread, Butter, Milk}
+   * - T2
+     - {Bread, Butter}
+   * - T3
+     - {Bread, Milk}
+   * - T4
+     - {Butter, Milk, Cookies}
+   * - T5
+     - {Bread, Butter, Milk}
+
+**Minimum support = 40%** (at least 2 out of 5 transactions) [web:1][web:7]
+
+---
+
+**Step 1: Find frequent 1-itemsets**
+
+.. list-table:: Itemset Support
+   :header-rows: 1
+
+   * - Item
+     - Count
+     - Support
+     - Frequent?
+   * - {Bread}
+     - 4
+     - 80%
+     - ✅
+   * - {Butter}
+     - 4
+     - 80%
+     - ✅
+   * - {Milk}
+     - 4
+     - 80%
+     - ✅
+   * - {Cookies}
+     - 1
+     - 20%
+     - ❌
+
+**Frequent 1-itemsets:** {Bread}, {Butter}, {Milk} [web:1][web:7]
+
+---
+
+**Step 2: Generate candidate 2-itemsets**
+
+Combine frequent 1-itemsets:
+
+- {Bread, Butter}
+- {Bread, Milk}
+- {Butter, Milk}
+
+(Note: {Cookies} was pruned, so no combinations with it are generated)
+
+---
+
+**Step 3: Find frequent 2-itemsets**
+
+.. list-table:: 2-Itemset Support
+   :header-rows: 1
+
+   * - Itemset
+     - Count
+     - Support
+     - Frequent?
+   * - {Bread, Butter}
+     - 3
+     - 60%
+     - ✅
+   * - {Bread, Milk}
+     - 3
+     - 60%
+     - ✅
+   * - {Butter, Milk}
+     - 3
+     - 60%
+     - ✅
+
+All 2-itemsets are frequent! [web:1][web:7]
+
+---
+
+**Step 4: Generate candidate 3-itemsets**
+
+Combine frequent 2-itemsets:
+
+- {Bread, Butter, Milk}
+
+---
+
+**Step 5: Find frequent 3-itemsets**
+
+.. list-table:: 3-Itemset Support
+   :header-rows: 1
+
+   * - Itemset
+     - Count
+     - Support
+     - Frequent?
+   * - {Bread, Butter, Milk}
+     - 2
+     - 40%
+     - ✅
+
+Frequent 3-itemset: {Bread, Butter, Milk} [web:1][web:7]
+
+---
+
+**Step 6: No more combinations possible** → Stop
+
+---
+
+**Step 7: Generate association rules**
+
+From frequent itemsets, create rules and calculate confidence/lift:
+
+**Example rule:** Bread, Butter → Milk
+
+- Support(Bread, Butter, Milk) = 40%
+- Support(Bread, Butter) = 60%
+- Confidence = 40% / 60% = 67%
+- Support(Milk) = 80%
+- Lift = 40% / (60% × 80%) = 0.83
+
+**Interpretation:** Confidence is decent (67%), but lift < 1 suggests this isn't a strong positive association — milk is so common that the rule doesn't add much insight. [web:1][web:7]
+
+---
+
+Visual: Apriori Flow Diagram
+-----------------------------
+
+.. tikz:: Apriori algorithm process flow
+   :align: center
+
+   % Define styles
+   \tikzstyle{process}=[rectangle, draw, fill=blue!20, text width=3cm, text centered, rounded corners, minimum height=1cm]
+   \tikzstyle{decision}=[diamond, draw, fill=green!20, text width=2.5cm, text centered, aspect=2]
+   \tikzstyle{output}=[rectangle, draw, fill=orange!20, text width=3cm, text centered, rounded corners]
+   
+   % Nodes
+   \node[process] (start) at (0,0) {Scan database};
+   \node[process] (find1) at (0,-1.5) {Find frequent 1-itemsets};
+   \node[process] (generate) at (0,-3) {Generate candidates};
+   \node[decision] (check) at (0,-4.8) {Any frequent?};
+   \node[process] (prune) at (3,-4.8) {Prune infrequent};
+   \node[output] (rules) at (0,-6.5) {Generate rules};
+   
+   % Arrows
+   \draw[->, thick] (start) -- (find1);
+   \draw[->, thick] (find1) -- (generate);
+   \draw[->, thick] (generate) -- (check);
+   \draw[->, thick] (check) -- node[right] {Yes} (prune);
+   \draw[->, thick] (prune) |- (generate);
+   \draw[->, thick] (check) -- node[left] {No} (rules);
+   
+   % Annotations
+   \node[right] at (3,-3) {k = k + 1};
+   \node[left] at (-2,-4.8) {Stop condition};
+
+The algorithm iteratively grows itemset size until no frequent patterns remain. [web:6][web:9]
+
+---
+
+Strengths, Limitations, and When to Use Apriori
+================================================
+
+Strengths ✅
+------------
+
+- **Easy to understand and implement**
+- **Guaranteed to find all frequent itemsets**
+- **Works well with sparse data** (most transactions don't contain most items)
+- **Scalable to large databases** (with optimizations)
+
+[web:1][web:7]
+
+---
+
+Limitations ⚠️
+--------------
+
+1. **Computationally expensive** for large itemsets (exponential growth)
+2. **Multiple database scans** required (one per itemset size)
+3. **Requires setting minimum support threshold** (not always obvious)
+4. **Generates many candidate itemsets** (many get pruned, but still costly)
+5. **Doesn't capture sequential patterns** (order doesn't matter)
+
+[web:1][web:7]
+
+.. admonition:: Try Thinking 🧠
+   :class: tip
+
+   If you set minimum support too high, you'll miss rare but interesting patterns. Too low, and you'll get overwhelmed with noise. Finding the right balance requires domain knowledge!
+
+---
+
+When to Use Apriori
+-------------------
+
+**✅ Good fit when:**
+
+- You have transactional/basket data
+- Want to discover co-occurrence patterns
+- Need interpretable rules for business decisions
+- Data is sparse (not every item in every transaction)
+
+**❌ Not ideal when:**
+
+- Order matters (use sequential pattern mining instead)
+- Data is dense (most items in most transactions)
+- Real-time performance is critical
+- You need only top-K rules (use FP-Growth instead)
+
+[web:1][web:7]
+
+---
+
+Real-World Applications
+========================
+
+Beyond grocery shopping, Apriori powers:
+
+**🏥 Healthcare**
+
+- Finding symptom combinations that predict diseases
+- Discovering drug interaction patterns
+
+**📚 Education**
+
+- Identifying course combinations students take together
+- Recommending electives based on past enrollments
+
+**🎬 Entertainment**
+
+- "Customers who watched X also watched Y"
+- Playlist generation based on song co-occurrence
+
+**🌐 Web Usage Mining**
+
+- Finding pages frequently visited together
+- Optimizing website navigation
+
+[web:1][web:7]
+
+---
+
+Self-Check Quiz: Apriori Mastery ✅
+====================================
+
+.. admonition:: Question 1 (Easy)
+   :class: note
+
+   **What does "support" measure in association rules?**
+   
+   A) How confident we are in a rule  
+   B) How frequently an itemset appears  
+   C) How interesting a rule is  
+   D) The order items are purchased  
+
+   **Answer:** B
+   
+   **Why?** Support measures prevalence — the percentage of transactions containing an itemset.
+
+---
+
+.. admonition:: Question 2 (Easy)
+   :class: note

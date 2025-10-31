@@ -1,0 +1,16 @@
+Understanding Check (MCQs)
+==========================
+
+.. admonition:: Test Your Understanding
+
+   1. What is the primary goal of Unsupervised Learning?
+      a) Predict outcomes  
+      b) Discover patterns in unlabeled data ✅  
+      c) Minimize labeled loss  
+      d) Reinforce actions  
+
+   2. In K-Means, centroids represent:
+      a) Random data points  
+      b) Average of cluster points ✅  
+      c) Outliers  
+      d) Labels  

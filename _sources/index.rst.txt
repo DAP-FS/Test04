@@ -1,0 +1,101 @@
+==============================================
+A Learner's Guide to Unsupervised Learning
+==============================================
+
+.. image:: https://img.shields.io/badge/Learning-Unsupervised%20ML-purple
+   :alt: Unsupervised Learning
+
+.. image:: https://img.shields.io/badge/Level-Beginner%20Friendly-green
+   :alt: Beginner Friendly
+
+Welcome to Your Learning Journey! 🎓
+====================================
+
+This guide is designed especially for you — whether you're encountering machine learning for the first time or need a gentle refresher on unsupervised learning concepts.
+
+**What makes this guide special?**
+
+- 🧩 **No prior ML expertise needed** — we start from scratch
+- 📐 **Visual thinking first** — understand concepts through intuition before equations
+- 🎯 **Step-by-step explanations** — nothing is rushed, everything is clear
+- ✅ **Self-check quizzes** — test your understanding as you go
+- 💡 **Real-world connections** — see where these concepts matter
+
+.. tip:: Learning Tip
+   
+   Don't rush! Take time with each chapter. Understanding beats memorization every time.
+
+---
+
+What You'll Discover
+====================
+
+Through this guide, you'll explore three powerful unsupervised learning techniques:
+
+1. **K-Means Clustering** — Finding natural groups in data
+2. **Principal Component Analysis (PCA)** — Simplifying complex information
+3. **Apriori Algorithm** — Discovering hidden associations
+
+Each chapter follows the same gentle progression:
+
+📖 Intuitive story → 🎨 Visual explanation → 📐 Mathematical foundation → ✅ Self-check
+
+---
+
+Table of Contents
+=================
+
+.. toctree::
+   :maxdepth: 2
+   :caption: 🎓 Learning Journey
+   :numbered:
+
+   introduction/index
+   kmeans/index
+   pca/index
+   apriori/index
+   summary/index
+
+.. toctree::
+   :maxdepth: 1
+   :caption: 📚 Reference Materials
+
+   glossary
+   mcq_review
+   about
+
+
+---
+
+How to Use This Guide
+=====================
+
+.. admonition:: For Self-Learners
+   :class: tip
+
+   Read chapters sequentially. Each builds on previous concepts. Spend 30-45 minutes per chapter.
+
+.. admonition:: For Instructors
+   :class: note
+
+   This guide supports a 6-8 hour workshop or 4-week module. MCQs can be used for formative assessment.
+
+.. admonition:: For Quick Reference
+   :class: important
+
+   Use the glossary and summary sections for concept review before exams.
+
+---
+
+Ready to Begin?
+===============
+
+Your journey into unsupervised learning starts with understanding what it means to learn without labels.
+
+➡️ **Start with:** :doc:`introduction/index`
+
+---
+
+*"The only way to learn mathematics is to do mathematics."* — Paul Halmos
+
+Let's begin! 🚀

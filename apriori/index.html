@@ -1,0 +1,735 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../">
+  <head><meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="author" title="About these documents" href="../about.html" /><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="&lt;no title&gt;" href="../summary/index.html" /><link rel="prev" title="3. Principal Component Analysis (PCA)" href="../pca/index.html" />
+
+    <!-- Generated with Sphinx 7.4.7 and Furo 2023.09.10 -->
+        <title>4. Apriori Algorithm: Association Rule Learning - Unsupervised Learning Guide</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=135e06be" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=36a5483c" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=4ec90fc1" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f8f8f8;
+  --color-code-foreground: black;
+  --color-brand-primary: #7C4DFF;
+  --color-brand-content: #6200EA;
+  --color-admonition-title--tip: #00BFA5;
+  --color-admonition-title--note: #2196F3;
+  --color-admonition-title--important: #FF6F00;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-half" viewBox="0 0 24 24">
+    <title>Auto light/dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-shadow">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M13 12h5" />
+      <path d="M13 15h4" />
+      <path d="M13 18h1" />
+      <path d="M13 9h4" />
+      <path d="M13 6h1" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc">
+<label class="overlay sidebar-overlay" for="__navigation">
+  <div class="visually-hidden">Hide navigation sidebar</div>
+</label>
+<label class="overlay toc-overlay" for="__toc">
+  <div class="visually-hidden">Hide table of contents sidebar</div>
+</label>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <div class="visually-hidden">Toggle site navigation sidebar</div>
+        <i class="icon"><svg><use href="#svg-menu"></use></svg></i>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../index.html"><div class="brand">Unsupervised Learning Guide</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle">
+          <div class="visually-hidden">Toggle Light / Dark / Auto color theme</div>
+          <svg class="theme-icon-when-auto"><use href="#svg-sun-half"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <div class="visually-hidden">Toggle table of contents sidebar</div>
+        <i class="icon"><svg><use href="#svg-toc"></use></svg></i>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
+  
+  
+  <span class="sidebar-brand-text">Unsupervised Learning Guide</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">🎓 Learning Journey</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/index.html">1. Introduction: The Essence of Unsupervised Learning</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../kmeans/index.html">2. K-Means Clustering</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pca/index.html">3. Principal Component Analysis (PCA)</a></li>
+<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">4. Apriori Algorithm: Association Rule Learning</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">📚 Reference Materials</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mcq_review.html">Understanding Check (MCQs)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../about.html">About This Guide</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle">
+              <div class="visually-hidden">Toggle Light / Dark / Auto color theme</div>
+              <svg class="theme-icon-when-auto"><use href="#svg-sun-half"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <div class="visually-hidden">Toggle table of contents sidebar</div>
+            <i class="icon"><svg><use href="#svg-toc"></use></svg></i>
+          </label>
+        </div>
+        <article role="main">
+          <section id="apriori-algorithm-association-rule-learning">
+<h1><span class="section-number">4. </span>Apriori Algorithm: Association Rule Learning<a class="headerlink" href="#apriori-algorithm-association-rule-learning" title="Link to this heading">¶</a></h1>
+<div class="important admonition">
+<p class="admonition-title">Chapter Goal 🎯</p>
+<p>Master how the Apriori algorithm discovers hidden relationships in transactional data using support, confidence, and lift metrics.</p>
+</div>
+<p>—</p>
+<section id="intuitive-start-finding-patterns-in-market-baskets">
+<h2><span class="section-number">4.1. </span>Intuitive Start: Finding Patterns in Market Baskets<a class="headerlink" href="#intuitive-start-finding-patterns-in-market-baskets" title="Link to this heading">¶</a></h2>
+<section id="the-supermarket-story">
+<h3><span class="section-number">4.1.1. </span>The Supermarket Story 🛒<a class="headerlink" href="#the-supermarket-story" title="Link to this heading">¶</a></h3>
+<p>Imagine you manage a supermarket. You notice that whenever someone buys:</p>
+<ul class="simple">
+<li><p><strong>Bread</strong> → they often also buy <strong>butter</strong></p></li>
+<li><p><strong>Coffee</strong> → they frequently buy <strong>sugar</strong></p></li>
+<li><p><strong>Chips</strong> → they usually grab <strong>soda</strong></p></li>
+</ul>
+<p>These patterns aren’t random! Understanding them helps with:</p>
+<p>✅ <strong>Product placement</strong> — put related items near each other
+✅ <strong>Promotions</strong> — bundle frequently purchased combinations
+✅ <strong>Inventory management</strong> — stock items proportionally
+✅ <strong>Recommendations</strong> — “Customers who bought X also bought Y”</p>
+<p>[web:1][web:7]</p>
+<p><strong>Association rule learning</strong> discovers these hidden relationships automatically by analyzing transaction data. [web:1][web:7]</p>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>Key Intuition 💡</p>
+<p><strong>Apriori finds rules like “IF {bread, butter} THEN {milk}” by measuring how often items appear together.</strong></p>
+</div>
+<p>—</p>
+</section>
+<section id="the-market-basket-concept">
+<h3><span class="section-number">4.1.2. </span>The “Market Basket” Concept<a class="headerlink" href="#the-market-basket-concept" title="Link to this heading">¶</a></h3>
+<p>A <strong>market basket</strong> is a collection of items purchased together in a single transaction:</p>
+<p><strong>Example transactions:</strong></p>
+<ul class="simple">
+<li><p>Transaction 1: {Bread, Butter, Milk}</p></li>
+<li><p>Transaction 2: {Bread, Butter}</p></li>
+<li><p>Transaction 3: {Bread, Milk, Eggs}</p></li>
+<li><p>Transaction 4: {Butter, Milk, Cookies}</p></li>
+<li><p>Transaction 5: {Bread, Butter, Milk, Eggs}</p></li>
+</ul>
+<p><strong>Question:</strong> Which items frequently appear together? [web:1][web:7]</p>
+<p>—</p>
+</section>
+</section>
+<section id="key-concepts-support-confidence-and-lift">
+<h2><span class="section-number">4.2. </span>Key Concepts: Support, Confidence, and Lift<a class="headerlink" href="#key-concepts-support-confidence-and-lift" title="Link to this heading">¶</a></h2>
+<p>Three metrics measure the strength of associations:</p>
+<section id="support-how-popular">
+<h3><span class="section-number">4.2.1. </span>1. Support: How Popular?<a class="headerlink" href="#support-how-popular" title="Link to this heading">¶</a></h3>
+<p><strong>Support</strong> measures how frequently an itemset appears in all transactions:</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\text{Support}(A) = \frac{\text{Transactions containing } A}{\text{Total transactions}}\]</div>
+</div>
+<p><strong>Example:</strong></p>
+<ul class="simple">
+<li><p>Total transactions: 100</p></li>
+<li><p>Transactions with {Bread, Butter}: 40</p></li>
+</ul>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\text{Support}(\text{Bread, Butter}) = \frac{40}{100} = 0.40 = 40\%\]</div>
+</div>
+<p>[web:1][web:7]</p>
+<p><strong>Intuition:</strong> Support answers “How common is this combination?”</p>
+<ul class="simple">
+<li><p>High support = frequent pattern (popular)</p></li>
+<li><p>Low support = rare pattern (might be noise)</p></li>
+</ul>
+<div class="note admonition">
+<p class="admonition-title">Did You Know? 🤔</p>
+<p>Apriori focuses on <strong>frequent itemsets</strong> (high support) because rare patterns might be coincidental.</p>
+</div>
+<p>—</p>
+</section>
+<section id="confidence-how-reliable">
+<h3><span class="section-number">4.2.2. </span>2. Confidence: How Reliable?<a class="headerlink" href="#confidence-how-reliable" title="Link to this heading">¶</a></h3>
+<p><strong>Confidence</strong> measures how often a rule is true:</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\text{Confidence}(A \rightarrow B) = \frac{\text{Support}(A \cup B)}{\text{Support}(A)} = P(B|A)\]</div>
+</div>
+<p><strong>Example:</strong></p>
+<ul class="simple">
+<li><p>Support(Bread, Butter) = 40%</p></li>
+<li><p>Support(Bread) = 50%</p></li>
+</ul>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\text{Confidence}(\text{Bread} \rightarrow \text{Butter}) = \frac{0.40}{0.50} = 0.80 = 80\%\]</div>
+</div>
+<p>[web:1][web:7]</p>
+<p><strong>Intuition:</strong> “If someone buys bread, there’s an 80% chance they’ll also buy butter.”</p>
+<ul class="simple">
+<li><p>High confidence = strong implication</p></li>
+<li><p>Low confidence = weak/unreliable rule</p></li>
+</ul>
+<p>—</p>
+</section>
+<section id="lift-how-interesting">
+<h3><span class="section-number">4.2.3. </span>3. Lift: How Interesting?<a class="headerlink" href="#lift-how-interesting" title="Link to this heading">¶</a></h3>
+<p><strong>Lift</strong> measures whether items occur together more than expected by chance:</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\text{Lift}(A \rightarrow B) = \frac{\text{Support}(A \cup B)}{\text{Support}(A) \times \text{Support}(B)} = \frac{P(A \cap B)}{P(A) \cdot P(B)}\]</div>
+</div>
+<p><strong>Example:</strong></p>
+<ul class="simple">
+<li><p>Support(Bread, Butter) = 40%</p></li>
+<li><p>Support(Bread) = 50%</p></li>
+<li><p>Support(Butter) = 60%</p></li>
+</ul>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\text{Lift}(\text{Bread} \rightarrow \text{Butter}) = \frac{0.40}{0.50 \times 0.60} = \frac{0.40}{0.30} = 1.33\]</div>
+</div>
+<p>[web:1][web:7]</p>
+<p><strong>Interpreting Lift:</strong></p>
+<ul class="simple">
+<li><p><strong>Lift &gt; 1</strong> → Items occur together <strong>more than expected</strong> (positive association) ✅</p></li>
+<li><p><strong>Lift = 1</strong> → Items are <strong>independent</strong> (no relationship) 🤷</p></li>
+<li><p><strong>Lift &lt; 1</strong> → Items occur together <strong>less than expected</strong> (negative association) ❌</p></li>
+</ul>
+<div class="important admonition">
+<p class="admonition-title">Why Lift Matters 🎯</p>
+<p>Confidence alone can be misleading! If butter is extremely popular (60% of all transactions), finding it with bread might just be coincidence. <strong>Lift confirms whether the association is genuinely interesting.</strong></p>
+</div>
+<p>—</p>
+</section>
+<section id="visual-summary-support-confidence-lift">
+<h3><span class="section-number">4.2.4. </span>Visual Summary: Support, Confidence, Lift<a class="headerlink" href="#visual-summary-support-confidence-lift" title="Link to this heading">¶</a></h3>
+<p><span class="caption-text">Visualizing association metrics</span></p>
+</div><p>The overlap (purple) represents transactions containing both items. [web:6][web:9]</p>
+<p>—</p>
+</section>
+</section>
+<section id="the-apriori-algorithm-step-by-step-process">
+<h2><span class="section-number">4.3. </span>The Apriori Algorithm: Step-by-Step Process<a class="headerlink" href="#the-apriori-algorithm-step-by-step-process" title="Link to this heading">¶</a></h2>
+<section id="how-apriori-works">
+<h3><span class="section-number">4.3.1. </span>How Apriori Works<a class="headerlink" href="#how-apriori-works" title="Link to this heading">¶</a></h3>
+<p>The Apriori algorithm efficiently finds all frequent itemsets using a <strong>bottom-up approach</strong>: [web:1][web:7]</p>
+<ol class="arabic simple">
+<li><p><strong>Start with single items</strong> (1-itemsets)</p></li>
+<li><p><strong>Find frequent items</strong> (meeting minimum support threshold)</p></li>
+<li><p><strong>Combine frequent items</strong> to create larger itemsets</p></li>
+<li><p><strong>Prune infrequent combinations</strong> (Apriori principle)</p></li>
+<li><p><strong>Repeat</strong> until no more frequent itemsets can be found</p></li>
+<li><p><strong>Generate rules</strong> from frequent itemsets</p></li>
+</ol>
+<p>—</p>
+</section>
+<section id="the-apriori-principle-pruning-strategy">
+<h3><span class="section-number">4.3.2. </span>The Apriori Principle (Pruning Strategy)<a class="headerlink" href="#the-apriori-principle-pruning-strategy" title="Link to this heading">¶</a></h3>
+<div class="important admonition">
+<p class="admonition-title">Core Insight 🔑</p>
+<p><strong>If an itemset is infrequent, all its supersets must also be infrequent.</strong></p>
+</div>
+<p><strong>Example:</strong></p>
+<ul class="simple">
+<li><p>If {Bread, Butter} is infrequent (low support)</p></li>
+<li><p>Then {Bread, Butter, Milk} <strong>must</strong> also be infrequent</p></li>
+<li><p>No need to check {Bread, Butter, Milk}! ✂️</p></li>
+</ul>
+<p>This pruning drastically reduces computation. [web:1][web:7]</p>
+<p>—</p>
+</section>
+<section id="step-by-step-example">
+<h3><span class="section-number">4.3.3. </span>Step-by-Step Example<a class="headerlink" href="#step-by-step-example" title="Link to this heading">¶</a></h3>
+<p><strong>Given transactions:</strong></p>
+<div class="table-wrapper docutils container" id="id2">
+<table class="docutils align-default" id="id2">
+<caption><span class="caption-text">Transaction Database</span><a class="headerlink" href="#id2" title="Link to this table">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Transaction ID</p></th>
+<th class="head"><p>Items</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>T1</p></td>
+<td><p>{Bread, Butter, Milk}</p></td>
+</tr>
+<tr class="row-odd"><td><p>T2</p></td>
+<td><p>{Bread, Butter}</p></td>
+</tr>
+<tr class="row-even"><td><p>T3</p></td>
+<td><p>{Bread, Milk}</p></td>
+</tr>
+<tr class="row-odd"><td><p>T4</p></td>
+<td><p>{Butter, Milk, Cookies}</p></td>
+</tr>
+<tr class="row-even"><td><p>T5</p></td>
+<td><p>{Bread, Butter, Milk}</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Minimum support = 40%</strong> (at least 2 out of 5 transactions) [web:1][web:7]</p>
+<p>—</p>
+<p><strong>Step 1: Find frequent 1-itemsets</strong></p>
+<div class="table-wrapper docutils container" id="id3">
+<table class="docutils align-default" id="id3">
+<caption><span class="caption-text">Itemset Support</span><a class="headerlink" href="#id3" title="Link to this table">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p>Count</p></th>
+<th class="head"><p>Support</p></th>
+<th class="head"><p>Frequent?</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>{Bread}</p></td>
+<td><p>4</p></td>
+<td><p>80%</p></td>
+<td><p>✅</p></td>
+</tr>
+<tr class="row-odd"><td><p>{Butter}</p></td>
+<td><p>4</p></td>
+<td><p>80%</p></td>
+<td><p>✅</p></td>
+</tr>
+<tr class="row-even"><td><p>{Milk}</p></td>
+<td><p>4</p></td>
+<td><p>80%</p></td>
+<td><p>✅</p></td>
+</tr>
+<tr class="row-odd"><td><p>{Cookies}</p></td>
+<td><p>1</p></td>
+<td><p>20%</p></td>
+<td><p>❌</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Frequent 1-itemsets:</strong> {Bread}, {Butter}, {Milk} [web:1][web:7]</p>
+<p>—</p>
+<p><strong>Step 2: Generate candidate 2-itemsets</strong></p>
+<p>Combine frequent 1-itemsets:</p>
+<ul class="simple">
+<li><p>{Bread, Butter}</p></li>
+<li><p>{Bread, Milk}</p></li>
+<li><p>{Butter, Milk}</p></li>
+</ul>
+<p>(Note: {Cookies} was pruned, so no combinations with it are generated)</p>
+<p>—</p>
+<p><strong>Step 3: Find frequent 2-itemsets</strong></p>
+<div class="table-wrapper docutils container" id="id4">
+<table class="docutils align-default" id="id4">
+<caption><span class="caption-text">2-Itemset Support</span><a class="headerlink" href="#id4" title="Link to this table">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Itemset</p></th>
+<th class="head"><p>Count</p></th>
+<th class="head"><p>Support</p></th>
+<th class="head"><p>Frequent?</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>{Bread, Butter}</p></td>
+<td><p>3</p></td>
+<td><p>60%</p></td>
+<td><p>✅</p></td>
+</tr>
+<tr class="row-odd"><td><p>{Bread, Milk}</p></td>
+<td><p>3</p></td>
+<td><p>60%</p></td>
+<td><p>✅</p></td>
+</tr>
+<tr class="row-even"><td><p>{Butter, Milk}</p></td>
+<td><p>3</p></td>
+<td><p>60%</p></td>
+<td><p>✅</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>All 2-itemsets are frequent! [web:1][web:7]</p>
+<p>—</p>
+<p><strong>Step 4: Generate candidate 3-itemsets</strong></p>
+<p>Combine frequent 2-itemsets:</p>
+<ul class="simple">
+<li><p>{Bread, Butter, Milk}</p></li>
+</ul>
+<p>—</p>
+<p><strong>Step 5: Find frequent 3-itemsets</strong></p>
+<div class="table-wrapper docutils container" id="id5">
+<table class="docutils align-default" id="id5">
+<caption><span class="caption-text">3-Itemset Support</span><a class="headerlink" href="#id5" title="Link to this table">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Itemset</p></th>
+<th class="head"><p>Count</p></th>
+<th class="head"><p>Support</p></th>
+<th class="head"><p>Frequent?</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>{Bread, Butter, Milk}</p></td>
+<td><p>2</p></td>
+<td><p>40%</p></td>
+<td><p>✅</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Frequent 3-itemset: {Bread, Butter, Milk} [web:1][web:7]</p>
+<p>—</p>
+<p><strong>Step 6: No more combinations possible</strong> → Stop</p>
+<p>—</p>
+<p><strong>Step 7: Generate association rules</strong></p>
+<p>From frequent itemsets, create rules and calculate confidence/lift:</p>
+<p><strong>Example rule:</strong> Bread, Butter → Milk</p>
+<ul class="simple">
+<li><p>Support(Bread, Butter, Milk) = 40%</p></li>
+<li><p>Support(Bread, Butter) = 60%</p></li>
+<li><p>Confidence = 40% / 60% = 67%</p></li>
+<li><p>Support(Milk) = 80%</p></li>
+<li><p>Lift = 40% / (60% × 80%) = 0.83</p></li>
+</ul>
+<p><strong>Interpretation:</strong> Confidence is decent (67%), but lift &lt; 1 suggests this isn’t a strong positive association — milk is so common that the rule doesn’t add much insight. [web:1][web:7]</p>
+<p>—</p>
+</section>
+<section id="visual-apriori-flow-diagram">
+<h3><span class="section-number">4.3.4. </span>Visual: Apriori Flow Diagram<a class="headerlink" href="#visual-apriori-flow-diagram" title="Link to this heading">¶</a></h3>
+<div class="figure" id="id6" style="text-align: center"><p><img  src="None" alt="Figure made with TikZ" /></p>
+<p><span class="caption-text">Apriori algorithm process flow</span></p>
+</div><p>The algorithm iteratively grows itemset size until no frequent patterns remain. [web:6][web:9]</p>
+<p>—</p>
+</section>
+</section>
+<section id="strengths-limitations-and-when-to-use-apriori">
+<h2><span class="section-number">4.4. </span>Strengths, Limitations, and When to Use Apriori<a class="headerlink" href="#strengths-limitations-and-when-to-use-apriori" title="Link to this heading">¶</a></h2>
+<section id="strengths">
+<h3><span class="section-number">4.4.1. </span>Strengths ✅<a class="headerlink" href="#strengths" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p><strong>Easy to understand and implement</strong></p></li>
+<li><p><strong>Guaranteed to find all frequent itemsets</strong></p></li>
+<li><p><strong>Works well with sparse data</strong> (most transactions don’t contain most items)</p></li>
+<li><p><strong>Scalable to large databases</strong> (with optimizations)</p></li>
+</ul>
+<p>[web:1][web:7]</p>
+<p>—</p>
+</section>
+<section id="limitations">
+<h3><span class="section-number">4.4.2. </span>Limitations ⚠️<a class="headerlink" href="#limitations" title="Link to this heading">¶</a></h3>
+<ol class="arabic simple">
+<li><p><strong>Computationally expensive</strong> for large itemsets (exponential growth)</p></li>
+<li><p><strong>Multiple database scans</strong> required (one per itemset size)</p></li>
+<li><p><strong>Requires setting minimum support threshold</strong> (not always obvious)</p></li>
+<li><p><strong>Generates many candidate itemsets</strong> (many get pruned, but still costly)</p></li>
+<li><p><strong>Doesn’t capture sequential patterns</strong> (order doesn’t matter)</p></li>
+</ol>
+<p>[web:1][web:7]</p>
+<div class="tip admonition">
+<p class="admonition-title">Try Thinking 🧠</p>
+<p>If you set minimum support too high, you’ll miss rare but interesting patterns. Too low, and you’ll get overwhelmed with noise. Finding the right balance requires domain knowledge!</p>
+</div>
+<p>—</p>
+</section>
+<section id="when-to-use-apriori">
+<h3><span class="section-number">4.4.3. </span>When to Use Apriori<a class="headerlink" href="#when-to-use-apriori" title="Link to this heading">¶</a></h3>
+<p><strong>✅ Good fit when:</strong></p>
+<ul class="simple">
+<li><p>You have transactional/basket data</p></li>
+<li><p>Want to discover co-occurrence patterns</p></li>
+<li><p>Need interpretable rules for business decisions</p></li>
+<li><p>Data is sparse (not every item in every transaction)</p></li>
+</ul>
+<p><strong>❌ Not ideal when:</strong></p>
+<ul class="simple">
+<li><p>Order matters (use sequential pattern mining instead)</p></li>
+<li><p>Data is dense (most items in most transactions)</p></li>
+<li><p>Real-time performance is critical</p></li>
+<li><p>You need only top-K rules (use FP-Growth instead)</p></li>
+</ul>
+<p>[web:1][web:7]</p>
+<p>—</p>
+</section>
+</section>
+<section id="real-world-applications">
+<h2><span class="section-number">4.5. </span>Real-World Applications<a class="headerlink" href="#real-world-applications" title="Link to this heading">¶</a></h2>
+<p>Beyond grocery shopping, Apriori powers:</p>
+<p><strong>🏥 Healthcare</strong></p>
+<ul class="simple">
+<li><p>Finding symptom combinations that predict diseases</p></li>
+<li><p>Discovering drug interaction patterns</p></li>
+</ul>
+<p><strong>📚 Education</strong></p>
+<ul class="simple">
+<li><p>Identifying course combinations students take together</p></li>
+<li><p>Recommending electives based on past enrollments</p></li>
+</ul>
+<p><strong>🎬 Entertainment</strong></p>
+<ul class="simple">
+<li><p>“Customers who watched X also watched Y”</p></li>
+<li><p>Playlist generation based on song co-occurrence</p></li>
+</ul>
+<p><strong>🌐 Web Usage Mining</strong></p>
+<ul class="simple">
+<li><p>Finding pages frequently visited together</p></li>
+<li><p>Optimizing website navigation</p></li>
+</ul>
+<p>[web:1][web:7]</p>
+<p>—</p>
+</section>
+<section id="self-check-quiz-apriori-mastery">
+<h2><span class="section-number">4.6. </span>Self-Check Quiz: Apriori Mastery ✅<a class="headerlink" href="#self-check-quiz-apriori-mastery" title="Link to this heading">¶</a></h2>
+<div class="note admonition">
+<p class="admonition-title">Question 1 (Easy)</p>
+<p><strong>What does “support” measure in association rules?</strong></p>
+<ol class="upperalpha simple">
+<li><p>How confident we are in a rule</p></li>
+<li><p>How frequently an itemset appears</p></li>
+<li><p>How interesting a rule is</p></li>
+<li><p>The order items are purchased</p></li>
+</ol>
+<p><strong>Answer:</strong> B</p>
+<p><strong>Why?</strong> Support measures prevalence — the percentage of transactions containing an itemset.</p>
+</div>
+<p>—</p>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="../summary/index.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">&lt;no title&gt;</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="../pca/index.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title"><span class="section-number">3. </span>Principal Component Analysis (PCA)</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2025, RVU
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">4. Apriori Algorithm: Association Rule Learning</a><ul>
+<li><a class="reference internal" href="#intuitive-start-finding-patterns-in-market-baskets">4.1. Intuitive Start: Finding Patterns in Market Baskets</a><ul>
+<li><a class="reference internal" href="#the-supermarket-story">4.1.1. The Supermarket Story 🛒</a></li>
+<li><a class="reference internal" href="#the-market-basket-concept">4.1.2. The “Market Basket” Concept</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#key-concepts-support-confidence-and-lift">4.2. Key Concepts: Support, Confidence, and Lift</a><ul>
+<li><a class="reference internal" href="#support-how-popular">4.2.1. 1. Support: How Popular?</a></li>
+<li><a class="reference internal" href="#confidence-how-reliable">4.2.2. 2. Confidence: How Reliable?</a></li>
+<li><a class="reference internal" href="#lift-how-interesting">4.2.3. 3. Lift: How Interesting?</a></li>
+<li><a class="reference internal" href="#visual-summary-support-confidence-lift">4.2.4. Visual Summary: Support, Confidence, Lift</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#the-apriori-algorithm-step-by-step-process">4.3. The Apriori Algorithm: Step-by-Step Process</a><ul>
+<li><a class="reference internal" href="#how-apriori-works">4.3.1. How Apriori Works</a></li>
+<li><a class="reference internal" href="#the-apriori-principle-pruning-strategy">4.3.2. The Apriori Principle (Pruning Strategy)</a></li>
+<li><a class="reference internal" href="#step-by-step-example">4.3.3. Step-by-Step Example</a></li>
+<li><a class="reference internal" href="#visual-apriori-flow-diagram">4.3.4. Visual: Apriori Flow Diagram</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#strengths-limitations-and-when-to-use-apriori">4.4. Strengths, Limitations, and When to Use Apriori</a><ul>
+<li><a class="reference internal" href="#strengths">4.4.1. Strengths ✅</a></li>
+<li><a class="reference internal" href="#limitations">4.4.2. Limitations ⚠️</a></li>
+<li><a class="reference internal" href="#when-to-use-apriori">4.4.3. When to Use Apriori</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#real-world-applications">4.5. Real-World Applications</a></li>
+<li><a class="reference internal" href="#self-check-quiz-apriori-mastery">4.6. Self-Check Quiz: Apriori Mastery ✅</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../_static/documentation_options.js?v=f2a433a1"></script>
+    <script src="../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/scripts/furo.js?v=32e29ea5"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script>window.MathJax = {"tex": {"macros": {"argmin": "\\mathop{\\mathrm{argmin}}", "argmax": "\\mathop{\\mathrm{argmax}}"}}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    </body>
+</html>

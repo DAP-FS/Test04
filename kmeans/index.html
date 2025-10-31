@@ -1,0 +1,611 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../">
+  <head><meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="author" title="About these documents" href="../about.html" /><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="3. Principal Component Analysis (PCA)" href="../pca/index.html" /><link rel="prev" title="1. Introduction: The Essence of Unsupervised Learning" href="../introduction/index.html" />
+
+    <!-- Generated with Sphinx 7.4.7 and Furo 2023.09.10 -->
+        <title>2. K-Means Clustering - Unsupervised Learning Guide</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=135e06be" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=36a5483c" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=4ec90fc1" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f8f8f8;
+  --color-code-foreground: black;
+  --color-brand-primary: #7C4DFF;
+  --color-brand-content: #6200EA;
+  --color-admonition-title--tip: #00BFA5;
+  --color-admonition-title--note: #2196F3;
+  --color-admonition-title--important: #FF6F00;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-half" viewBox="0 0 24 24">
+    <title>Auto light/dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-shadow">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M13 12h5" />
+      <path d="M13 15h4" />
+      <path d="M13 18h1" />
+      <path d="M13 9h4" />
+      <path d="M13 6h1" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc">
+<label class="overlay sidebar-overlay" for="__navigation">
+  <div class="visually-hidden">Hide navigation sidebar</div>
+</label>
+<label class="overlay toc-overlay" for="__toc">
+  <div class="visually-hidden">Hide table of contents sidebar</div>
+</label>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <div class="visually-hidden">Toggle site navigation sidebar</div>
+        <i class="icon"><svg><use href="#svg-menu"></use></svg></i>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../index.html"><div class="brand">Unsupervised Learning Guide</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle">
+          <div class="visually-hidden">Toggle Light / Dark / Auto color theme</div>
+          <svg class="theme-icon-when-auto"><use href="#svg-sun-half"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <div class="visually-hidden">Toggle table of contents sidebar</div>
+        <i class="icon"><svg><use href="#svg-toc"></use></svg></i>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
+  
+  
+  <span class="sidebar-brand-text">Unsupervised Learning Guide</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">🎓 Learning Journey</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/index.html">1. Introduction: The Essence of Unsupervised Learning</a></li>
+<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">2. K-Means Clustering</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pca/index.html">3. Principal Component Analysis (PCA)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../apriori/index.html">4. Apriori Algorithm: Association Rule Learning</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">📚 Reference Materials</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mcq_review.html">Understanding Check (MCQs)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../about.html">About This Guide</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle">
+              <div class="visually-hidden">Toggle Light / Dark / Auto color theme</div>
+              <svg class="theme-icon-when-auto"><use href="#svg-sun-half"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <div class="visually-hidden">Toggle table of contents sidebar</div>
+            <i class="icon"><svg><use href="#svg-toc"></use></svg></i>
+          </label>
+        </div>
+        <article role="main">
+          <section id="k-means-clustering">
+<h1><span class="section-number">2. </span>K-Means Clustering<a class="headerlink" href="#k-means-clustering" title="Link to this heading">¶</a></h1>
+<div class="important admonition">
+<p class="admonition-title">Chapter Goal 🎯</p>
+<p>Master how K-Means clustering groups similar data points together by iteratively refining cluster centers (centroids).</p>
+</div>
+<p>—</p>
+<section id="intuitive-understanding">
+<h2><span class="section-number">2.1. </span>Intuitive Understanding<a class="headerlink" href="#intuitive-understanding" title="Link to this heading">¶</a></h2>
+<section id="the-fruit-grouping-story">
+<h3><span class="section-number">2.1.1. </span>The Fruit Grouping Story 🍎🍊🍇<a class="headerlink" href="#the-fruit-grouping-story" title="Link to this heading">¶</a></h3>
+<p>Imagine you’re organizing a fruit stand. You have:</p>
+<ul class="simple">
+<li><p>Red apples (small, round)</p></li>
+<li><p>Green apples (medium, round)</p></li>
+<li><p>Oranges (medium, round, orange)</p></li>
+<li><p>Grapes (tiny, clustered, purple)</p></li>
+<li><p>Watermelons (large, oval)</p></li>
+</ul>
+<p><strong>Your task:</strong> Group similar fruits together — but no one told you what “similar” means!</p>
+<p>You might naturally create groups based on:</p>
+<ul class="simple">
+<li><p><strong>Size</strong> (small vs. large)</p></li>
+<li><p><strong>Color</strong> (red vs. green vs. purple)</p></li>
+<li><p><strong>Shape</strong> (round vs. oval)</p></li>
+</ul>
+<p>This is exactly what K-Means does with data points! It groups items so that:</p>
+<p>✅ Items <strong>within</strong> a group are similar
+✅ Items <strong>between</strong> groups are different</p>
+<p>[web:1][web:7]</p>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>Key Intuition 💡</p>
+<p><strong>K-Means finds K groups (clusters) where each data point belongs to the cluster with the nearest center (centroid).</strong></p>
+</div>
+<p>—</p>
+</section>
+<section id="visual-clusters-forming-around-centroids">
+<h3><span class="section-number">2.1.2. </span>Visual: Clusters Forming Around Centroids<a class="headerlink" href="#visual-clusters-forming-around-centroids" title="Link to this heading">¶</a></h3>
+<div class="figure" id="id1" style="text-align: center"><p><img  src="None" alt="Figure made with TikZ" /></p>
+<p><span class="caption-text">Data points converging to cluster centroids</span></p>
+</div><p>Notice how data points naturally cluster around their nearest centroid (red circles). [web:6][web:9]</p>
+<p>—</p>
+</section>
+</section>
+<section id="the-k-means-process-a-visual-story">
+<h2><span class="section-number">2.2. </span>The K-Means Process: A Visual Story<a class="headerlink" href="#the-k-means-process-a-visual-story" title="Link to this heading">¶</a></h2>
+<p>K-Means works through four repeating steps — like a dance where partners find their perfect group!</p>
+<section id="step-1-initialize-choose-starting-points">
+<h3><span class="section-number">2.2.1. </span>Step 1: Initialize — Choose Starting Points<a class="headerlink" href="#step-1-initialize-choose-starting-points" title="Link to this heading">¶</a></h3>
+<p><strong>What happens:</strong> Randomly place K centroids in the data space.</p>
+<p><strong>Analogy:</strong> Drop K flags randomly on a map where people are standing.</p>
+<div class="figure" id="id2" style="text-align: center"><p><img  src="None" alt="Figure made with TikZ" /></p>
+<p><span class="caption-text">Random initialization of centroids</span></p>
+</div><p>[web:6][web:9]</p>
+<p>—</p>
+</section>
+<section id="step-2-assignment-each-point-finds-its-nearest-centroid">
+<h3><span class="section-number">2.2.2. </span>Step 2: Assignment — Each Point Finds Its Nearest Centroid<a class="headerlink" href="#step-2-assignment-each-point-finds-its-nearest-centroid" title="Link to this heading">¶</a></h3>
+<p><strong>What happens:</strong> Every data point calculates distance to each centroid and joins the closest one.</p>
+<p><strong>Analogy:</strong> Each person walks to the nearest flag.</p>
+<div class="figure" id="id3" style="text-align: center"><p><img  src="None" alt="Figure made with TikZ" /></p>
+<p><span class="caption-text">Points assigned to nearest centroids</span></p>
+</div><p>Each color represents membership in a cluster. [web:6][web:9]</p>
+<p>—</p>
+</section>
+<section id="step-3-update-centroids-move-to-cluster-centers">
+<h3><span class="section-number">2.2.3. </span>Step 3: Update — Centroids Move to Cluster Centers<a class="headerlink" href="#step-3-update-centroids-move-to-cluster-centers" title="Link to this heading">¶</a></h3>
+<p><strong>What happens:</strong> Each centroid moves to the average (mean) position of all points assigned to it.</p>
+<p><strong>Analogy:</strong> Each flag moves to the center of the group around it.</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\mu_j = \frac{1}{|C_j|} \sum_{x_i \in C_j} x_i\]</div>
+</div>
+<p>Where:</p>
+<ul class="simple">
+<li><p>( mu_j ) = new position of centroid ( j )</p></li>
+<li><p>( C_j ) = set of points in cluster ( j )</p></li>
+<li><p>( <a href="#id6"><span class="problematic" id="id7">|C_j|</span></a> ) = number of points in cluster ( j )</p></li>
+</ul>
+<p>[web:1][web:7]</p>
+<div class="figure" id="id4" style="text-align: center"><p><img  src="None" alt="Figure made with TikZ" /></p>
+<p><span class="caption-text">Centroids moving toward cluster means</span></p>
+</div><p>The dashed arrows show centroid movement. [web:6][web:9]</p>
+<p>—</p>
+</section>
+<section id="step-4-repeat-until-convergence">
+<h3><span class="section-number">2.2.4. </span>Step 4: Repeat — Until Convergence<a class="headerlink" href="#step-4-repeat-until-convergence" title="Link to this heading">¶</a></h3>
+<p><strong>What happens:</strong> Repeat Steps 2 and 3 until centroids stop moving (or move very little).</p>
+<p><strong>Stopping criteria:</strong></p>
+<ul class="simple">
+<li><p>Centroids don’t change position</p></li>
+<li><p>Maximum iterations reached</p></li>
+<li><p>Changes fall below a threshold</p></li>
+</ul>
+<div class="tip admonition">
+<p class="admonition-title">Convergence Guarantee ✅</p>
+<p>K-Means <strong>always converges</strong> because the objective function (total distance) decreases with each iteration and has a lower bound.</p>
+</div>
+<p>[web:1][web:7]</p>
+<p>—</p>
+</section>
+</section>
+<section id="mathematical-formulation">
+<h2><span class="section-number">2.3. </span>Mathematical Formulation<a class="headerlink" href="#mathematical-formulation" title="Link to this heading">¶</a></h2>
+<section id="the-goal-minimize-within-cluster-variance">
+<h3><span class="section-number">2.3.1. </span>The Goal: Minimize Within-Cluster Variance<a class="headerlink" href="#the-goal-minimize-within-cluster-variance" title="Link to this heading">¶</a></h3>
+<p>K-Means aims to minimize the <strong>total squared distance</strong> between points and their assigned centroids:</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[J = \sum_{j=1}^{K} \sum_{x_i \in C_j} \| x_i - \mu_j \|^2\]</div>
+</div>
+<p>Where:</p>
+<ul class="simple">
+<li><p>( J ) = objective function (cost to minimize)</p></li>
+<li><p>( K ) = number of clusters</p></li>
+<li><p>( C_j ) = set of points in cluster ( j )</p></li>
+<li><p>( x_i ) = data point ( i )</p></li>
+<li><p>( mu_j ) = centroid of cluster ( j )</p></li>
+<li><p>( | x_i - mu_j | ) = Euclidean distance between point and centroid</p></li>
+</ul>
+<p>[web:1][web:7]</p>
+<p><strong>Intuition:</strong> We want points to be as close as possible to their cluster center.</p>
+<p>—</p>
+</section>
+<section id="distance-calculation-euclidean-distance">
+<h3><span class="section-number">2.3.2. </span>Distance Calculation (Euclidean Distance)<a class="headerlink" href="#distance-calculation-euclidean-distance" title="Link to this heading">¶</a></h3>
+<p>For two points in 2D space ( x_i = (x_1, x_2) ) and ( mu_j = (mu_1, mu_2) ):</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\| x_i - \mu_j \| = \sqrt{(x_1 - \mu_1)^2 + (x_2 - \mu_2)^2}\]</div>
+</div>
+<p><strong>Example:</strong></p>
+<ul class="simple">
+<li><p>Point: ( (3, 4) )</p></li>
+<li><p>Centroid: ( (0, 0) )</p></li>
+<li><p>Distance: ( sqrt{(3-0)^2 + (4-0)^2} = sqrt{9 + 16} = 5 )</p></li>
+</ul>
+<p>[web:1]</p>
+<p>—</p>
+</section>
+</section>
+<section id="understanding-centroid-movement">
+<h2><span class="section-number">2.4. </span>Understanding Centroid Movement<a class="headerlink" href="#understanding-centroid-movement" title="Link to this heading">¶</a></h2>
+<section id="why-do-centroids-move">
+<h3><span class="section-number">2.4.1. </span>Why Do Centroids Move?<a class="headerlink" href="#why-do-centroids-move" title="Link to this heading">¶</a></h3>
+<p>Centroids move to the <strong>arithmetic mean</strong> of their assigned points because that position minimizes the sum of squared distances — it’s the optimal “center” of the group. [web:1][web:7]</p>
+<div class="note admonition">
+<p class="admonition-title">Did You Know? 🤔</p>
+<p>The mean minimizes squared distances (L2 loss), while the median minimizes absolute distances (L1 loss). K-Means uses L2 for mathematical convenience.</p>
+</div>
+<p>—</p>
+</section>
+<section id="visual-centroid-shift-over-iterations">
+<h3><span class="section-number">2.4.2. </span>Visual: Centroid Shift Over Iterations<a class="headerlink" href="#visual-centroid-shift-over-iterations" title="Link to this heading">¶</a></h3>
+<div class="figure" id="id5" style="text-align: center"><p><img  src="None" alt="Figure made with TikZ" /></p>
+<p><span class="caption-text">Centroid trajectory across iterations</span></p>
+</div><p>Notice how movement gets smaller with each iteration until convergence. [web:6][web:9]</p>
+<p>—</p>
+</section>
+</section>
+<section id="strengths-limitations-and-when-to-use-k-means">
+<h2><span class="section-number">2.5. </span>Strengths, Limitations, and When to Use K-Means<a class="headerlink" href="#strengths-limitations-and-when-to-use-k-means" title="Link to this heading">¶</a></h2>
+<section id="strengths">
+<h3><span class="section-number">2.5.1. </span>Strengths ✅<a class="headerlink" href="#strengths" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p><strong>Simple and intuitive</strong> — easy to understand and implement</p></li>
+<li><p><strong>Fast and scalable</strong> — works well with large datasets</p></li>
+<li><p><strong>Guaranteed convergence</strong> — always reaches a solution</p></li>
+<li><p><strong>Works well with spherical clusters</strong> — when clusters are roughly circular/spherical</p></li>
+</ul>
+<p>[web:1][web:7]</p>
+<p>—</p>
+</section>
+<section id="limitations">
+<h3><span class="section-number">2.5.2. </span>Limitations ⚠️<a class="headerlink" href="#limitations" title="Link to this heading">¶</a></h3>
+<ol class="arabic simple">
+<li><p><strong>Must specify K in advance</strong> — need to know/guess the number of clusters</p></li>
+<li><p><strong>Sensitive to initialization</strong> — different starting points can give different results</p></li>
+<li><p><strong>Assumes spherical clusters</strong> — struggles with elongated or irregular shapes</p></li>
+<li><p><strong>Sensitive to outliers</strong> — extreme points can distort centroids</p></li>
+<li><p><strong>Euclidean distance assumption</strong> — may not work well with high-dimensional data</p></li>
+</ol>
+<p>[web:1][web:7]</p>
+<div class="tip admonition">
+<p class="admonition-title">Try Thinking 🧠</p>
+<p>If your data has crescent-shaped or ring-shaped clusters, K-Means will struggle. Can you think why?</p>
+<p><strong>Hint:</strong> K-Means draws circular boundaries around centroids!</p>
+</div>
+<p>—</p>
+</section>
+<section id="when-to-use-k-means">
+<h3><span class="section-number">2.5.3. </span>When to Use K-Means<a class="headerlink" href="#when-to-use-k-means" title="Link to this heading">¶</a></h3>
+<p><strong>✅ Good fit when:</strong></p>
+<ul class="simple">
+<li><p>Clusters are roughly spherical</p></li>
+<li><p>Dataset size is large (efficiency matters)</p></li>
+<li><p>You have a reasonable estimate for K</p></li>
+<li><p>Features are on similar scales (or normalized)</p></li>
+</ul>
+<p><strong>❌ Not ideal when:</strong></p>
+<ul class="simple">
+<li><p>Clusters have complex shapes</p></li>
+<li><p>Data has many outliers</p></li>
+<li><p>Number of clusters is completely unknown</p></li>
+<li><p>Clusters have very different sizes/densities</p></li>
+</ul>
+<p>[web:1][web:7]</p>
+<p>—</p>
+</section>
+</section>
+<section id="self-check-quiz-k-means-mastery">
+<h2><span class="section-number">2.6. </span>Self-Check Quiz: K-Means Mastery ✅<a class="headerlink" href="#self-check-quiz-k-means-mastery" title="Link to this heading">¶</a></h2>
+<div class="note admonition">
+<p class="admonition-title">Question 1 (Easy)</p>
+<p><strong>What does K represent in K-Means?</strong></p>
+<ol class="upperalpha simple">
+<li><p>The number of features in the dataset</p></li>
+<li><p>The number of clusters to create</p></li>
+<li><p>The number of iterations to run</p></li>
+<li><p>The dimensionality of the data</p></li>
+</ol>
+<p><strong>Answer:</strong> B</p>
+<p><strong>Why?</strong> K is a hyperparameter specifying how many clusters (groups) to form.</p>
+</div>
+<p>—</p>
+<div class="note admonition">
+<p class="admonition-title">Question 2 (Easy)</p>
+<p><strong>What is a centroid?</strong></p>
+<ol class="upperalpha simple">
+<li><p>The data point farthest from the center</p></li>
+<li><p>The mean (average) position of points in a cluster</p></li>
+<li><p>The first data point in each cluster</p></li>
+<li><p>A randomly selected point</p></li>
+</ol>
+<p><strong>Answer:</strong> B</p>
+<p><strong>Explanation:</strong> Centroid = center of a cluster, calculated as the mean of all points assigned to it.</p>
+</div>
+<p>—</p>
+<div class="note admonition">
+<p class="admonition-title">Question 3 (Moderate)</p>
+<p><strong>In which step do data points change their cluster membership?</strong></p>
+<ol class="upperalpha simple">
+<li><p>Initialization</p></li>
+<li><p>Assignment step</p></li>
+<li><p>Update step</p></li>
+<li><p>Convergence check</p></li>
+</ol>
+<p><strong>Answer:</strong> B</p>
+<p><strong>Explanation:</strong> During assignment, each point recalculates distances to all centroids and joins the nearest one, potentially switching clusters.</p>
+</div>
+<p>—</p>
+<div class="note admonition">
+<p class="admonition-title">Question 4 (Moderate)</p>
+<p><strong>Why might K-Means give different results on different runs?</strong></p>
+<ol class="upperalpha simple">
+<li><p>The algorithm is non-deterministic in its updates</p></li>
+<li><p>Random initialization of centroids can lead to different local minima</p></li>
+<li><p>The data changes between runs</p></li>
+<li><p>Mathematical errors accumulate</p></li>
+</ol>
+<p><strong>Answer:</strong> B</p>
+<p><strong>Explanation:</strong> K-Means is sensitive to initialization. Different starting positions can converge to different (but locally optimal) solutions. This is why running K-Means multiple times with different initializations is common practice.</p>
+</div>
+<p>—</p>
+<div class="note admonition">
+<p class="admonition-title">Question 5 (Challenging)</p>
+<p><strong>A dataset has two crescent-shaped clusters that interlock. Will K-Means successfully separate them?</strong></p>
+<ol class="upperalpha simple">
+<li><p>Yes, because K-Means always finds the true clusters</p></li>
+<li><p>No, because K-Means assumes spherical (circular) cluster boundaries</p></li>
+<li><p>Yes, if we choose K = 2</p></li>
+<li><p>No, because the data is two-dimensional</p></li>
+</ol>
+<p><strong>Answer:</strong> B</p>
+<p><strong>Explanation:</strong> K-Means uses Euclidean distance and assumes clusters are convex and spherical. Crescent shapes violate this assumption, causing K-Means to create incorrect circular boundaries that split both crescents rather than separating them cleanly.</p>
+</div>
+<p>—</p>
+</section>
+<section id="what-s-next">
+<h2><span class="section-number">2.7. </span>What’s Next?<a class="headerlink" href="#what-s-next" title="Link to this heading">¶</a></h2>
+<p>You’ve mastered clustering! Now let’s explore reducing complexity while preserving information.</p>
+<p>➡️ <strong>Next Chapter:</strong> <a class="reference internal" href="../pca/index.html"><span class="doc">Principal Component Analysis (PCA)</span></a> — Learn how PCA simplifies high-dimensional data.</p>
+<p>—</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><strong>Related Concepts:</strong></p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../glossary.html"><span class="doc">Glossary</span></a> — Key terms like “centroid” and “convergence”</p></li>
+<li><p><a class="reference internal" href="../summary/index.html"><span class="doc">&lt;no title&gt;</span></a> — Compare K-Means with other algorithms</p></li>
+</ul>
+</div>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="../pca/index.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title"><span class="section-number">3. </span>Principal Component Analysis (PCA)</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="../introduction/index.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title"><span class="section-number">1. </span>Introduction: The Essence of Unsupervised Learning</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2025, RVU
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">2. K-Means Clustering</a><ul>
+<li><a class="reference internal" href="#intuitive-understanding">2.1. Intuitive Understanding</a><ul>
+<li><a class="reference internal" href="#the-fruit-grouping-story">2.1.1. The Fruit Grouping Story 🍎🍊🍇</a></li>
+<li><a class="reference internal" href="#visual-clusters-forming-around-centroids">2.1.2. Visual: Clusters Forming Around Centroids</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#the-k-means-process-a-visual-story">2.2. The K-Means Process: A Visual Story</a><ul>
+<li><a class="reference internal" href="#step-1-initialize-choose-starting-points">2.2.1. Step 1: Initialize — Choose Starting Points</a></li>
+<li><a class="reference internal" href="#step-2-assignment-each-point-finds-its-nearest-centroid">2.2.2. Step 2: Assignment — Each Point Finds Its Nearest Centroid</a></li>
+<li><a class="reference internal" href="#step-3-update-centroids-move-to-cluster-centers">2.2.3. Step 3: Update — Centroids Move to Cluster Centers</a></li>
+<li><a class="reference internal" href="#step-4-repeat-until-convergence">2.2.4. Step 4: Repeat — Until Convergence</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#mathematical-formulation">2.3. Mathematical Formulation</a><ul>
+<li><a class="reference internal" href="#the-goal-minimize-within-cluster-variance">2.3.1. The Goal: Minimize Within-Cluster Variance</a></li>
+<li><a class="reference internal" href="#distance-calculation-euclidean-distance">2.3.2. Distance Calculation (Euclidean Distance)</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#understanding-centroid-movement">2.4. Understanding Centroid Movement</a><ul>
+<li><a class="reference internal" href="#why-do-centroids-move">2.4.1. Why Do Centroids Move?</a></li>
+<li><a class="reference internal" href="#visual-centroid-shift-over-iterations">2.4.2. Visual: Centroid Shift Over Iterations</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#strengths-limitations-and-when-to-use-k-means">2.5. Strengths, Limitations, and When to Use K-Means</a><ul>
+<li><a class="reference internal" href="#strengths">2.5.1. Strengths ✅</a></li>
+<li><a class="reference internal" href="#limitations">2.5.2. Limitations ⚠️</a></li>
+<li><a class="reference internal" href="#when-to-use-k-means">2.5.3. When to Use K-Means</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#self-check-quiz-k-means-mastery">2.6. Self-Check Quiz: K-Means Mastery ✅</a></li>
+<li><a class="reference internal" href="#what-s-next">2.7. What’s Next?</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../_static/documentation_options.js?v=f2a433a1"></script>
+    <script src="../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/scripts/furo.js?v=32e29ea5"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script>window.MathJax = {"tex": {"macros": {"argmin": "\\mathop{\\mathrm{argmin}}", "argmax": "\\mathop{\\mathrm{argmax}}"}}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    </body>
+</html>

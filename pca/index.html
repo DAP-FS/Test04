@@ -1,0 +1,664 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../">
+  <head><meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="author" title="About these documents" href="../about.html" /><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="4. Apriori Algorithm: Association Rule Learning" href="../apriori/index.html" /><link rel="prev" title="2. K-Means Clustering" href="../kmeans/index.html" />
+
+    <!-- Generated with Sphinx 7.4.7 and Furo 2023.09.10 -->
+        <title>3. Principal Component Analysis (PCA) - Unsupervised Learning Guide</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=135e06be" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=36a5483c" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=4ec90fc1" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f8f8f8;
+  --color-code-foreground: black;
+  --color-brand-primary: #7C4DFF;
+  --color-brand-content: #6200EA;
+  --color-admonition-title--tip: #00BFA5;
+  --color-admonition-title--note: #2196F3;
+  --color-admonition-title--important: #FF6F00;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-half" viewBox="0 0 24 24">
+    <title>Auto light/dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-shadow">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M13 12h5" />
+      <path d="M13 15h4" />
+      <path d="M13 18h1" />
+      <path d="M13 9h4" />
+      <path d="M13 6h1" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc">
+<label class="overlay sidebar-overlay" for="__navigation">
+  <div class="visually-hidden">Hide navigation sidebar</div>
+</label>
+<label class="overlay toc-overlay" for="__toc">
+  <div class="visually-hidden">Hide table of contents sidebar</div>
+</label>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <div class="visually-hidden">Toggle site navigation sidebar</div>
+        <i class="icon"><svg><use href="#svg-menu"></use></svg></i>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../index.html"><div class="brand">Unsupervised Learning Guide</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle">
+          <div class="visually-hidden">Toggle Light / Dark / Auto color theme</div>
+          <svg class="theme-icon-when-auto"><use href="#svg-sun-half"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <div class="visually-hidden">Toggle table of contents sidebar</div>
+        <i class="icon"><svg><use href="#svg-toc"></use></svg></i>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
+  
+  
+  <span class="sidebar-brand-text">Unsupervised Learning Guide</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">🎓 Learning Journey</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/index.html">1. Introduction: The Essence of Unsupervised Learning</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../kmeans/index.html">2. K-Means Clustering</a></li>
+<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">3. Principal Component Analysis (PCA)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../apriori/index.html">4. Apriori Algorithm: Association Rule Learning</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">📚 Reference Materials</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mcq_review.html">Understanding Check (MCQs)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../about.html">About This Guide</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle">
+              <div class="visually-hidden">Toggle Light / Dark / Auto color theme</div>
+              <svg class="theme-icon-when-auto"><use href="#svg-sun-half"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <div class="visually-hidden">Toggle table of contents sidebar</div>
+            <i class="icon"><svg><use href="#svg-toc"></use></svg></i>
+          </label>
+        </div>
+        <article role="main">
+          <section id="principal-component-analysis-pca">
+<h1><span class="section-number">3. </span>Principal Component Analysis (PCA)<a class="headerlink" href="#principal-component-analysis-pca" title="Link to this heading">¶</a></h1>
+<div class="important admonition">
+<p class="admonition-title">Chapter Goal 🎯</p>
+<p>Understand how PCA reduces dimensionality by finding directions of maximum variance, enabling visualization and simplification of complex data.</p>
+</div>
+<p>—</p>
+<section id="the-need-for-dimensionality-reduction">
+<h2><span class="section-number">3.1. </span>The Need for Dimensionality Reduction<a class="headerlink" href="#the-need-for-dimensionality-reduction" title="Link to this heading">¶</a></h2>
+<section id="the-curse-of-many-features">
+<h3><span class="section-number">3.1.1. </span>The Curse of Many Features<a class="headerlink" href="#the-curse-of-many-features" title="Link to this heading">¶</a></h3>
+<p>Imagine describing a person using:</p>
+<ul class="simple">
+<li><p>Age, height, weight, income, education years, work experience, number of hobbies, exercise hours per week, sleep hours, commute time, social media followers, books read per year, coffee consumption, vacation days taken…</p></li>
+</ul>
+<p>That’s <strong>14 features</strong> just to start! In real datasets, we might have <strong>hundreds or thousands</strong> of features. [web:1][web:7]</p>
+<p><strong>Problems with high dimensions:</strong></p>
+<ol class="arabic simple">
+<li><p>📊 <strong>Impossible to visualize</strong> — humans can’t see beyond 3D</p></li>
+<li><p>⏱️ <strong>Computationally expensive</strong> — more features = slower algorithms</p></li>
+<li><p>🎯 <strong>Redundancy</strong> — many features are correlated (height ↔ weight)</p></li>
+<li><p>🌀 <strong>Noise</strong> — irrelevant features obscure patterns</p></li>
+</ol>
+<p>[web:1][web:7]</p>
+<div class="tip admonition">
+<p class="admonition-title">The “Too Many Features” Story 📖</p>
+<p>Imagine taking a photo with a 100-megapixel camera when you only need to show it on a phone screen. Most of that detail is wasted! PCA is like intelligently compressing the image while keeping what matters.</p>
+</div>
+<p>—</p>
+</section>
+<section id="what-does-pca-do">
+<h3><span class="section-number">3.1.2. </span>What Does PCA Do?<a class="headerlink" href="#what-does-pca-do" title="Link to this heading">¶</a></h3>
+<p><strong>Principal Component Analysis (PCA) finds a smaller set of new features (principal components) that capture most of the information in the original data.</strong> [web:1][web:7]</p>
+<p>Think of it as:</p>
+<ul class="simple">
+<li><p><strong>Finding the “best angles”</strong> to view complex data</p></li>
+<li><p><strong>Creating a summary</strong> that keeps the essence</p></li>
+<li><p><strong>Rotating axes</strong> to align with maximum data spread</p></li>
+</ul>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>Key Intuition 💡</p>
+<p><strong>PCA rotates your data to find directions where data varies the most, then keeps only the top few directions.</strong></p>
+</div>
+<p>—</p>
+</section>
+</section>
+<section id="visualizing-high-dimensions">
+<h2><span class="section-number">3.2. </span>Visualizing High Dimensions<a class="headerlink" href="#visualizing-high-dimensions" title="Link to this heading">¶</a></h2>
+<section id="from-3d-to-2d-the-shadow-analogy">
+<h3><span class="section-number">3.2.1. </span>From 3D to 2D: The Shadow Analogy<a class="headerlink" href="#from-3d-to-2d-the-shadow-analogy" title="Link to this heading">¶</a></h3>
+<p>Imagine a 3D object (like a coffee mug) casting a shadow on a wall:</p>
+<ul class="simple">
+<li><p>The shadow is <strong>2D</strong> (lower dimension)</p></li>
+<li><p>It captures the <strong>essential shape</strong> (not all details)</p></li>
+<li><p>The shadow’s <strong>clarity depends on the light angle</strong> (projection direction matters)</p></li>
+</ul>
+<p>PCA finds the <strong>best angle</strong> to project high-dimensional data onto fewer dimensions while preserving maximum information. [web:1][web:7]</p>
+<div class="figure" id="id1" style="text-align: center"><p><img  src="None" alt="Figure made with TikZ" /></p>
+<p><span class="caption-text">Projection from 3D to 2D plane</span></p>
+</div><p>The red points are projections of blue points onto the 2D plane. [web:6][web:9]</p>
+<p>—</p>
+</section>
+</section>
+<section id="mathematical-core-covariance-and-eigenvectors">
+<h2><span class="section-number">3.3. </span>Mathematical Core: Covariance and Eigenvectors<a class="headerlink" href="#mathematical-core-covariance-and-eigenvectors" title="Link to this heading">¶</a></h2>
+<section id="understanding-variance">
+<h3><span class="section-number">3.3.1. </span>Understanding Variance<a class="headerlink" href="#understanding-variance" title="Link to this heading">¶</a></h3>
+<p><strong>Variance</strong> measures how spread out data is along a direction:</p>
+<ul class="simple">
+<li><p>High variance = data is spread widely</p></li>
+<li><p>Low variance = data is tightly clustered</p></li>
+</ul>
+<p><strong>PCA’s strategy:</strong> Find directions with <strong>maximum variance</strong> because those contain the most information! [web:1][web:7]</p>
+<div class="note admonition">
+<p class="admonition-title">Analogy 🎯</p>
+<p>Imagine measuring tree heights in a forest:</p>
+<ul class="simple">
+<li><p>Along the “height” direction: high variance (trees range from 5m to 30m)</p></li>
+<li><p>Along the “east-west” direction: low variance (trees are scattered but this doesn’t describe their heights)</p></li>
+</ul>
+<p>PCA would identify “height” as the principal component because it explains the most variation.</p>
+</div>
+<p>—</p>
+</section>
+<section id="the-covariance-matrix">
+<h3><span class="section-number">3.3.2. </span>The Covariance Matrix<a class="headerlink" href="#the-covariance-matrix" title="Link to this heading">¶</a></h3>
+<p>The <strong>covariance matrix</strong> ( C ) captures how features vary together:</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[C = \frac{1}{n} \sum_{i=1}^{n} (x_i - \mu)(x_i - \mu)^T\]</div>
+</div>
+<p>Where:</p>
+<ul class="simple">
+<li><p>( x_i ) = data point ( i ) (as a vector)</p></li>
+<li><p>( mu ) = mean of all data points</p></li>
+<li><p>( n ) = number of data points</p></li>
+<li><p>( (x_i - mu) ) = centered data (mean-subtracted)</p></li>
+</ul>
+<p>[web:1][web:7]</p>
+<p><strong>Intuition:</strong> The covariance matrix tells us:</p>
+<ul class="simple">
+<li><p><strong>Diagonal elements</strong> = variance of each feature</p></li>
+<li><p><strong>Off-diagonal elements</strong> = how pairs of features co-vary</p></li>
+</ul>
+<p><strong>Example (2D):</strong></p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\begin{split}C = \begin{bmatrix}
+\text{Var}(x_1) &amp; \text{Cov}(x_1, x_2) \\
+\text{Cov}(x_2, x_1) &amp; \text{Var}(x_2)
+\end{bmatrix}\end{split}\]</div>
+</div>
+<p>[web:1]</p>
+<p>—</p>
+</section>
+<section id="eigenvalues-and-eigenvectors-the-magic-keys">
+<h3><span class="section-number">3.3.3. </span>Eigenvalues and Eigenvectors: The Magic Keys 🔑<a class="headerlink" href="#eigenvalues-and-eigenvectors-the-magic-keys" title="Link to this heading">¶</a></h3>
+<p>PCA finds <strong>eigenvectors</strong> and <strong>eigenvalues</strong> of the covariance matrix by solving:</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[C v = \lambda v\]</div>
+</div>
+<p>Where:</p>
+<ul class="simple">
+<li><p>( C ) = covariance matrix</p></li>
+<li><p>( v ) = eigenvector (direction)</p></li>
+<li><p>( lambda ) = eigenvalue (magnitude of variance in that direction)</p></li>
+</ul>
+<p>[web:1][web:7]</p>
+<p><strong>What do these mean?</strong></p>
+<ul class="simple">
+<li><p><strong>Eigenvector</strong> = a direction in the original feature space</p></li>
+<li><p><strong>Eigenvalue</strong> = how much variance exists along that direction</p></li>
+</ul>
+<div class="important admonition">
+<p class="admonition-title">Key Insight 💡</p>
+<p><strong>Eigenvectors with the largest eigenvalues become the principal components!</strong></p>
+<p>These are the “best angles” to view the data — they capture maximum variation.</p>
+</div>
+<p>—</p>
+</section>
+</section>
+<section id="geometric-intuition-axis-rotation">
+<h2><span class="section-number">3.4. </span>Geometric Intuition: Axis Rotation<a class="headerlink" href="#geometric-intuition-axis-rotation" title="Link to this heading">¶</a></h2>
+<section id="rotating-to-align-with-data-spread">
+<h3><span class="section-number">3.4.1. </span>Rotating to Align with Data Spread<a class="headerlink" href="#rotating-to-align-with-data-spread" title="Link to this heading">¶</a></h3>
+<p>PCA essentially <strong>rotates the coordinate system</strong> so that:</p>
+<ol class="arabic simple">
+<li><p>The first axis (PC1) aligns with the direction of <strong>maximum variance</strong></p></li>
+<li><p>The second axis (PC2) aligns with the <strong>next most variance</strong> (perpendicular to PC1)</p></li>
+<li><p>And so on…</p></li>
+</ol>
+<p>[web:1][web:7]</p>
+<div class="figure" id="id2" style="text-align: center"><p><img  src="None" alt="Figure made with TikZ" /></p>
+<p><span class="caption-text">Original axes vs. principal component axes</span></p>
+</div><p><strong>PC1</strong> (red) points along the longest spread of data. <strong>PC2</strong> (orange) is perpendicular, capturing remaining variation. [web:6][web:9]</p>
+<p>—</p>
+</section>
+<section id="step-by-step-pca-process">
+<h3><span class="section-number">3.4.2. </span>Step-by-Step PCA Process<a class="headerlink" href="#step-by-step-pca-process" title="Link to this heading">¶</a></h3>
+<ol class="arabic simple">
+<li><p><strong>Center the data</strong> — subtract the mean from each feature</p></li>
+<li><p><strong>Compute covariance matrix</strong> — measure feature relationships</p></li>
+<li><p><strong>Find eigenvectors and eigenvalues</strong> — solve ( Cv = lambda v )</p></li>
+<li><p><strong>Sort by eigenvalues</strong> — largest first (most important directions)</p></li>
+<li><p><strong>Select top K eigenvectors</strong> — these are your K principal components</p></li>
+<li><p><strong>Project data</strong> — transform original data onto the new axes</p></li>
+</ol>
+<p>[web:1][web:7]</p>
+<div class="note admonition">
+<p class="admonition-title">Did You Know? 🤔</p>
+<p>PCA always makes principal components <strong>orthogonal</strong> (perpendicular). This ensures they capture independent sources of variation!</p>
+</div>
+<p>—</p>
+</section>
+</section>
+<section id="variance-explained-how-much-information-do-we-keep">
+<h2><span class="section-number">3.5. </span>Variance Explained: How Much Information Do We Keep?<a class="headerlink" href="#variance-explained-how-much-information-do-we-keep" title="Link to this heading">¶</a></h2>
+<section id="measuring-information-retention">
+<h3><span class="section-number">3.5.1. </span>Measuring Information Retention<a class="headerlink" href="#measuring-information-retention" title="Link to this heading">¶</a></h3>
+<p>Each principal component explains a certain <strong>percentage of total variance</strong>:</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\text{Variance Explained by PC}_j = \frac{\lambda_j}{\sum_{i=1}^{d} \lambda_i} \times 100\%\]</div>
+</div>
+<p>Where:</p>
+<ul class="simple">
+<li><p>( lambda_j ) = eigenvalue of ( j )-th principal component</p></li>
+<li><p>( d ) = total number of original features</p></li>
+</ul>
+<p>[web:1][web:7]</p>
+<p><strong>Example:</strong></p>
+<p>Suppose we have 10 original features and compute PCA:</p>
+<ul class="simple">
+<li><p>PC1 explains <strong>45%</strong> of variance</p></li>
+<li><p>PC2 explains <strong>25%</strong> of variance</p></li>
+<li><p>PC3 explains <strong>15%</strong> of variance</p></li>
+<li><p>Remaining 7 PCs explain <strong>15%</strong> combined</p></li>
+</ul>
+<p>✅ Keeping just <strong>3 components</strong> retains <strong>85% of information</strong> while reducing from 10 to 3 dimensions! [web:1][web:7]</p>
+<p>—</p>
+</section>
+<section id="scree-plot-visualizing-variance">
+<h3><span class="section-number">3.5.2. </span>Scree Plot: Visualizing Variance<a class="headerlink" href="#scree-plot-visualizing-variance" title="Link to this heading">¶</a></h3>
+<p>A <strong>scree plot</strong> shows variance explained by each component:</p>
+<div class="figure" id="id3" style="text-align: center"><p><img  src="None" alt="Figure made with TikZ" /></p>
+<p><span class="caption-text">Scree plot (variance explained per component)</span></p>
+</div><p>The <strong>elbow</strong> indicates where adding more components gives diminishing returns. [web:6][web:9]</p>
+<p>—</p>
+</section>
+</section>
+<section id="strengths-limitations-and-when-to-use-pca">
+<h2><span class="section-number">3.6. </span>Strengths, Limitations, and When to Use PCA<a class="headerlink" href="#strengths-limitations-and-when-to-use-pca" title="Link to this heading">¶</a></h2>
+<section id="strengths">
+<h3><span class="section-number">3.6.1. </span>Strengths ✅<a class="headerlink" href="#strengths" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p><strong>Reduces complexity</strong> — fewer features to process</p></li>
+<li><p><strong>Removes redundancy</strong> — correlated features are combined</p></li>
+<li><p><strong>Enables visualization</strong> — project to 2D or 3D for plotting</p></li>
+<li><p><strong>Speeds up algorithms</strong> — fewer dimensions = faster computation</p></li>
+<li><p><strong>Noise reduction</strong> — minor components often contain noise</p></li>
+</ul>
+<p>[web:1][web:7]</p>
+<p>—</p>
+</section>
+<section id="limitations">
+<h3><span class="section-number">3.6.2. </span>Limitations ⚠️<a class="headerlink" href="#limitations" title="Link to this heading">¶</a></h3>
+<ol class="arabic simple">
+<li><p><strong>Linear method only</strong> — assumes linear relationships between features</p></li>
+<li><p><strong>Interpretability loss</strong> — principal components are combinations of original features (hard to explain)</p></li>
+<li><p><strong>Scaling sensitive</strong> — requires feature normalization</p></li>
+<li><p><strong>Assumes variance = importance</strong> — not always true (sometimes rare events matter)</p></li>
+</ol>
+<p>[web:1][web:7]</p>
+<div class="tip admonition">
+<p class="admonition-title">Try Thinking 🧠</p>
+<p>If your goal is classification and the most important distinction happens in a low-variance direction, PCA might discard it! Think: separating red and blue marbles that differ only slightly in size (low variance) but greatly in color (not captured by PCA if color is a weak feature).</p>
+</div>
+<p>—</p>
+</section>
+<section id="when-to-use-pca">
+<h3><span class="section-number">3.6.3. </span>When to Use PCA<a class="headerlink" href="#when-to-use-pca" title="Link to this heading">¶</a></h3>
+<p><strong>✅ Good fit when:</strong></p>
+<ul class="simple">
+<li><p>You have many correlated features</p></li>
+<li><p>Visualization is important (reduce to 2D/3D)</p></li>
+<li><p>You need faster computation</p></li>
+<li><p>Data is approximately linear</p></li>
+</ul>
+<p><strong>❌ Not ideal when:</strong></p>
+<ul class="simple">
+<li><p>Interpretability is critical (e.g., medical diagnosis)</p></li>
+<li><p>Relationships are highly non-linear</p></li>
+<li><p>Features are already independent</p></li>
+<li><p>Low-variance features are actually important</p></li>
+</ul>
+<p>[web:1][web:7]</p>
+<p>—</p>
+</section>
+</section>
+<section id="self-check-quiz-pca-mastery">
+<h2><span class="section-number">3.7. </span>Self-Check Quiz: PCA Mastery ✅<a class="headerlink" href="#self-check-quiz-pca-mastery" title="Link to this heading">¶</a></h2>
+<div class="note admonition">
+<p class="admonition-title">Question 1 (Easy)</p>
+<p><strong>What is the main goal of PCA?</strong></p>
+<ol class="upperalpha simple">
+<li><p>To classify data into categories</p></li>
+<li><p>To reduce the number of features while retaining information</p></li>
+<li><p>To increase the number of features</p></li>
+<li><p>To remove outliers from data</p></li>
+</ol>
+<p><strong>Answer:</strong> B</p>
+<p><strong>Why?</strong> PCA is a dimensionality reduction technique that creates fewer, more informative features from many original ones.</p>
+</div>
+<p>—</p>
+<div class="note admonition">
+<p class="admonition-title">Question 2 (Easy)</p>
+<p><strong>What does a principal component represent?</strong></p>
+<ol class="upperalpha simple">
+<li><p>An original feature from the dataset</p></li>
+<li><p>A direction of maximum variance in the data</p></li>
+<li><p>The mean of all features</p></li>
+<li><p>The centroid of a cluster</p></li>
+</ol>
+<p><strong>Answer:</strong> B</p>
+<p><strong>Explanation:</strong> Principal components are new axes (directions) along which data varies the most.</p>
+</div>
+<p>—</p>
+<div class="note admonition">
+<p class="admonition-title">Question 3 (Moderate)</p>
+<p><strong>If PC1 explains 60% of variance and PC2 explains 25%, what does this mean?</strong></p>
+<ol class="upperalpha simple">
+<li><p>We can discard all other components</p></li>
+<li><p>Together they capture 85% of the data’s variation</p></li>
+<li><p>PC2 is not useful</p></li>
+<li><p>The data is two-dimensional</p></li>
+</ol>
+<p><strong>Answer:</strong> B</p>
+<p><strong>Explanation:</strong> Variance percentages are additive. Keeping PC1 and PC2 retains 85% of the original information, making it a good approximation if the remaining 15% is acceptable loss.</p>
+</div>
+<p>—</p>
+<div class="note admonition">
+<p class="admonition-title">Question 4 (Moderate)</p>
+<p><strong>Why must features be standardized (normalized) before PCA?</strong></p>
+<ol class="upperalpha simple">
+<li><p>PCA requires all values to be positive</p></li>
+<li><p>Features with larger scales will dominate variance calculations</p></li>
+<li><p>PCA only works with values between 0 and 1</p></li>
+<li><p>Standardization is not necessary</p></li>
+</ol>
+<p><strong>Answer:</strong> B</p>
+<p><strong>Explanation:</strong> If “income” ranges from 10,000-100,000 and “age” ranges from 20-60, income will dominate variance calculations simply due to scale. Standardization (mean=0, std=1) ensures all features contribute fairly.</p>
+</div>
+<p>—</p>
+<div class="note admonition">
+<p class="admonition-title">Question 5 (Challenging)</p>
+<p><strong>A dataset has 50 features. After PCA, you find that 5 components explain 95% of variance. What should you conclude?</strong></p>
+<ol class="upperalpha simple">
+<li><p>The original 50 features were all important</p></li>
+<li><p>Most features were redundant or correlated</p></li>
+<li><p>PCA failed because it reduced too much</p></li>
+<li><p>The data is low quality</p></li>
+</ol>
+<p><strong>Answer:</strong> B</p>
+<p><strong>Explanation:</strong> If 5 components capture 95% of variance from 50 features, the original features were highly correlated or redundant. PCA successfully identified the core 5 “directions” that encode nearly all information. This is a great outcome for dimensionality reduction!</p>
+</div>
+<p>—</p>
+</section>
+<section id="what-s-next">
+<h2><span class="section-number">3.8. </span>What’s Next?<a class="headerlink" href="#what-s-next" title="Link to this heading">¶</a></h2>
+<p>You’ve conquered dimensionality reduction! Now let’s discover hidden relationships in transactional data.</p>
+<p>➡️ <strong>Next Chapter:</strong> <a class="reference internal" href="../apriori/index.html"><span class="doc">Apriori Algorithm: Association Rule Learning</span></a> — Learn how Apriori finds association rules in market baskets.</p>
+<p>—</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><strong>Related Concepts:</strong></p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../glossary.html"><span class="doc">Glossary</span></a> — Terms like “eigenvector,” “covariance,” and “variance”</p></li>
+<li><p><a class="reference internal" href="../summary/index.html"><span class="doc">&lt;no title&gt;</span></a> — Compare PCA with clustering methods</p></li>
+</ul>
+</div>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="../apriori/index.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title"><span class="section-number">4. </span>Apriori Algorithm: Association Rule Learning</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="../kmeans/index.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title"><span class="section-number">2. </span>K-Means Clustering</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2025, RVU
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">3. Principal Component Analysis (PCA)</a><ul>
+<li><a class="reference internal" href="#the-need-for-dimensionality-reduction">3.1. The Need for Dimensionality Reduction</a><ul>
+<li><a class="reference internal" href="#the-curse-of-many-features">3.1.1. The Curse of Many Features</a></li>
+<li><a class="reference internal" href="#what-does-pca-do">3.1.2. What Does PCA Do?</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#visualizing-high-dimensions">3.2. Visualizing High Dimensions</a><ul>
+<li><a class="reference internal" href="#from-3d-to-2d-the-shadow-analogy">3.2.1. From 3D to 2D: The Shadow Analogy</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#mathematical-core-covariance-and-eigenvectors">3.3. Mathematical Core: Covariance and Eigenvectors</a><ul>
+<li><a class="reference internal" href="#understanding-variance">3.3.1. Understanding Variance</a></li>
+<li><a class="reference internal" href="#the-covariance-matrix">3.3.2. The Covariance Matrix</a></li>
+<li><a class="reference internal" href="#eigenvalues-and-eigenvectors-the-magic-keys">3.3.3. Eigenvalues and Eigenvectors: The Magic Keys 🔑</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#geometric-intuition-axis-rotation">3.4. Geometric Intuition: Axis Rotation</a><ul>
+<li><a class="reference internal" href="#rotating-to-align-with-data-spread">3.4.1. Rotating to Align with Data Spread</a></li>
+<li><a class="reference internal" href="#step-by-step-pca-process">3.4.2. Step-by-Step PCA Process</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#variance-explained-how-much-information-do-we-keep">3.5. Variance Explained: How Much Information Do We Keep?</a><ul>
+<li><a class="reference internal" href="#measuring-information-retention">3.5.1. Measuring Information Retention</a></li>
+<li><a class="reference internal" href="#scree-plot-visualizing-variance">3.5.2. Scree Plot: Visualizing Variance</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#strengths-limitations-and-when-to-use-pca">3.6. Strengths, Limitations, and When to Use PCA</a><ul>
+<li><a class="reference internal" href="#strengths">3.6.1. Strengths ✅</a></li>
+<li><a class="reference internal" href="#limitations">3.6.2. Limitations ⚠️</a></li>
+<li><a class="reference internal" href="#when-to-use-pca">3.6.3. When to Use PCA</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#self-check-quiz-pca-mastery">3.7. Self-Check Quiz: PCA Mastery ✅</a></li>
+<li><a class="reference internal" href="#what-s-next">3.8. What’s Next?</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../_static/documentation_options.js?v=f2a433a1"></script>
+    <script src="../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/scripts/furo.js?v=32e29ea5"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script>window.MathJax = {"tex": {"macros": {"argmin": "\\mathop{\\mathrm{argmin}}", "argmax": "\\mathop{\\mathrm{argmax}}"}}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    </body>
+</html>

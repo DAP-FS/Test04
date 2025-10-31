@@ -1,0 +1,40 @@
+/* Custom styling for pedagogical warmth */
+
+.admonition {
+    border-radius: 8px;
+    padding: 1.2rem;
+    margin: 1.5rem 0;
+}
+
+.admonition.tip {
+    background-color: #E0F2F1;
+    border-left: 4px solid #00BFA5;
+}
+
+.admonition.note {
+    background-color: #E3F2FD;
+    border-left: 4px solid #2196F3;
+}
+
+.admonition.important {
+    background-color: #FFF3E0;
+    border-left: 4px solid #FF6F00;
+}
+
+.admonition-title {
+    font-weight: 600;
+    font-size: 1.1rem;
+}
+
+/* Gentle spacing */
+p {
+    line-height: 1.8;
+}
+
+/* MCQ styling */
+.mcq-question {
+    background: #F5F5F5;
+    padding: 1rem;
+    border-radius: 6px;
+    margin: 1rem 0;
+}

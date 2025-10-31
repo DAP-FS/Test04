@@ -1,0 +1,467 @@
+====================================
+Principal Component Analysis (PCA)
+====================================
+
+.. admonition:: Chapter Goal 🎯
+   :class: important
+
+   Understand how PCA reduces dimensionality by finding directions of maximum variance, enabling visualization and simplification of complex data.
+
+---
+
+The Need for Dimensionality Reduction
+======================================
+
+The Curse of Many Features
+---------------------------
+
+Imagine describing a person using:
+
+- Age, height, weight, income, education years, work experience, number of hobbies, exercise hours per week, sleep hours, commute time, social media followers, books read per year, coffee consumption, vacation days taken...
+
+That's **14 features** just to start! In real datasets, we might have **hundreds or thousands** of features. [web:1][web:7]
+
+**Problems with high dimensions:**
+
+1. 📊 **Impossible to visualize** — humans can't see beyond 3D
+2. ⏱️ **Computationally expensive** — more features = slower algorithms
+3. 🎯 **Redundancy** — many features are correlated (height ↔ weight)
+4. 🌀 **Noise** — irrelevant features obscure patterns
+
+[web:1][web:7]
+
+.. admonition:: The "Too Many Features" Story 📖
+   :class: tip
+
+   Imagine taking a photo with a 100-megapixel camera when you only need to show it on a phone screen. Most of that detail is wasted! PCA is like intelligently compressing the image while keeping what matters.
+
+---
+
+What Does PCA Do?
+-----------------
+
+**Principal Component Analysis (PCA) finds a smaller set of new features (principal components) that capture most of the information in the original data.** [web:1][web:7]
+
+Think of it as:
+
+- **Finding the "best angles"** to view complex data
+- **Creating a summary** that keeps the essence
+- **Rotating axes** to align with maximum data spread
+
+.. tip:: Key Intuition 💡
+   
+   **PCA rotates your data to find directions where data varies the most, then keeps only the top few directions.**
+
+---
+
+Visualizing High Dimensions
+============================
+
+From 3D to 2D: The Shadow Analogy
+----------------------------------
+
+Imagine a 3D object (like a coffee mug) casting a shadow on a wall:
+
+- The shadow is **2D** (lower dimension)
+- It captures the **essential shape** (not all details)
+- The shadow's **clarity depends on the light angle** (projection direction matters)
+
+PCA finds the **best angle** to project high-dimensional data onto fewer dimensions while preserving maximum information. [web:1][web:7]
+
+.. tikz:: Projection from 3D to 2D plane
+   :align: center
+
+   % 3D axes (simulated)
+   \draw[->, thick] (0,0) -- (4,0) node[right] {\( x_1 \)};
+   \draw[->, thick] (0,0) -- (0.5,3.5) node[above] {\( x_2 \)};
+   \draw[->, thick] (0,0) -- (-1.5,-1) node[below] {\( x_3 \)};
+   
+   % 3D data points (scattered in space)
+   \foreach \x/\y in {1/1, 2/1.5, 1.5/2.2, 2.5/2, 3/2.8}
+      \node[circle, draw, fill=blue!40, inner sep=2pt] at (\x,\y) {};
+   
+   % Projection plane (represented as a rectangle)
+   \draw[fill=green!10, opacity=0.3] (0.5,-0.5) -- (3.5,0) -- (3,3) -- (-0.5,2.5) -- cycle;
+   \node at (1.5,1.5) {\textit{2D Plane}};
+   
+   % Projected points (shadows)
+   \foreach \x/\y in {1.2/0.8, 2.1/1.2, 1.8/1.7, 2.4/1.6, 2.8/2.2}
+      \node[circle, draw=red, fill=red!40, inner sep=2pt] at (\x,\y) {};
+   
+   % Arrow showing projection
+   \draw[->, thick, dashed, red] (2,1.5) -- (2.1,1.2);
+   \node[right] at (3.5,3.5) {Original data (3D)};
+   \node[right] at (3.5,0.5) {Projected data (2D)};
+
+The red points are projections of blue points onto the 2D plane. [web:6][web:9]
+
+---
+
+Mathematical Core: Covariance and Eigenvectors
+===============================================
+
+Understanding Variance
+----------------------
+
+**Variance** measures how spread out data is along a direction:
+
+- High variance = data is spread widely
+- Low variance = data is tightly clustered
+
+**PCA's strategy:** Find directions with **maximum variance** because those contain the most information! [web:1][web:7]
+
+.. admonition:: Analogy 🎯
+   :class: note
+
+   Imagine measuring tree heights in a forest:
+   
+   - Along the "height" direction: high variance (trees range from 5m to 30m)
+   - Along the "east-west" direction: low variance (trees are scattered but this doesn't describe their heights)
+   
+   PCA would identify "height" as the principal component because it explains the most variation.
+
+---
+
+The Covariance Matrix
+----------------------
+
+The **covariance matrix** \( C \) captures how features vary together:
+
+.. math::
+
+   C = \frac{1}{n} \sum_{i=1}^{n} (x_i - \mu)(x_i - \mu)^T
+
+Where:
+
+- \( x_i \) = data point \( i \) (as a vector)
+- \( \mu \) = mean of all data points
+- \( n \) = number of data points
+- \( (x_i - \mu) \) = centered data (mean-subtracted)
+
+[web:1][web:7]
+
+**Intuition:** The covariance matrix tells us:
+
+- **Diagonal elements** = variance of each feature
+- **Off-diagonal elements** = how pairs of features co-vary
+
+**Example (2D):**
+
+.. math::
+
+   C = \begin{bmatrix}
+   \text{Var}(x_1) & \text{Cov}(x_1, x_2) \\
+   \text{Cov}(x_2, x_1) & \text{Var}(x_2)
+   \end{bmatrix}
+
+[web:1]
+
+---
+
+Eigenvalues and Eigenvectors: The Magic Keys 🔑
+-----------------------------------------------
+
+PCA finds **eigenvectors** and **eigenvalues** of the covariance matrix by solving:
+
+.. math::
+
+   C v = \lambda v
+
+Where:
+
+- \( C \) = covariance matrix
+- \( v \) = eigenvector (direction)
+- \( \lambda \) = eigenvalue (magnitude of variance in that direction)
+
+[web:1][web:7]
+
+**What do these mean?**
+
+- **Eigenvector** = a direction in the original feature space
+- **Eigenvalue** = how much variance exists along that direction
+
+.. admonition:: Key Insight 💡
+   :class: important
+
+   **Eigenvectors with the largest eigenvalues become the principal components!**
+   
+   These are the "best angles" to view the data — they capture maximum variation.
+
+---
+
+Geometric Intuition: Axis Rotation
+===================================
+
+Rotating to Align with Data Spread
+-----------------------------------
+
+PCA essentially **rotates the coordinate system** so that:
+
+1. The first axis (PC1) aligns with the direction of **maximum variance**
+2. The second axis (PC2) aligns with the **next most variance** (perpendicular to PC1)
+3. And so on...
+
+[web:1][web:7]
+
+.. tikz:: Original axes vs. principal component axes
+   :align: center
+
+   % Original axes
+   \draw[->, thick, gray!50] (-1,0) -- (6,0) node[right] {\( x_1 \)};
+   \draw[->, thick, gray!50] (0,-1) -- (0,5) node[above] {\( x_2 \)};
+   
+   % Data points (elliptical distribution)
+   \foreach \x/\y in {1/1.5, 1.5/2, 2/2.3, 2.5/2.8, 3/3, 3.5/3.5, 4/3.8, 4.5/4.2, 2/1.8, 3/2.5, 3.5/3, 4/3.5}
+      \node[circle, draw, fill=blue!30, inner sep=1.5pt] at (\x,\y) {};
+   
+   % Principal components (rotated axes)
+   \draw[->, ultra thick, red] (0,0) -- (5.5,4.5) node[right] {\textbf{PC1} (max variance)};
+   \draw[->, ultra thick, orange] (0,0) -- (-1.5,2) node[left] {\textbf{PC2}};
+   
+   % Annotations
+   \node[below] at (3,-1.5) {\textit{PC1 aligns with data spread direction}};
+   
+   % Show perpendicularity
+   \draw[dashed, thin] (4.5,3.7) -- (3.8,4.4);
+
+**PC1** (red) points along the longest spread of data. **PC2** (orange) is perpendicular, capturing remaining variation. [web:6][web:9]
+
+---
+
+Step-by-Step PCA Process
+-------------------------
+
+1. **Center the data** — subtract the mean from each feature
+2. **Compute covariance matrix** — measure feature relationships
+3. **Find eigenvectors and eigenvalues** — solve \( Cv = \lambda v \)
+4. **Sort by eigenvalues** — largest first (most important directions)
+5. **Select top K eigenvectors** — these are your K principal components
+6. **Project data** — transform original data onto the new axes
+
+[web:1][web:7]
+
+.. admonition:: Did You Know? 🤔
+   :class: note
+
+   PCA always makes principal components **orthogonal** (perpendicular). This ensures they capture independent sources of variation!
+
+---
+
+Variance Explained: How Much Information Do We Keep?
+=====================================================
+
+Measuring Information Retention
+--------------------------------
+
+Each principal component explains a certain **percentage of total variance**:
+
+.. math::
+
+   \text{Variance Explained by PC}_j = \frac{\lambda_j}{\sum_{i=1}^{d} \lambda_i} \times 100\%
+
+Where:
+
+- \( \lambda_j \) = eigenvalue of \( j \)-th principal component
+- \( d \) = total number of original features
+
+[web:1][web:7]
+
+**Example:**
+
+Suppose we have 10 original features and compute PCA:
+
+- PC1 explains **45%** of variance
+- PC2 explains **25%** of variance
+- PC3 explains **15%** of variance
+- Remaining 7 PCs explain **15%** combined
+
+✅ Keeping just **3 components** retains **85% of information** while reducing from 10 to 3 dimensions! [web:1][web:7]
+
+---
+
+Scree Plot: Visualizing Variance
+---------------------------------
+
+A **scree plot** shows variance explained by each component:
+
+.. tikz:: Scree plot (variance explained per component)
+   :align: center
+
+   % Axes
+   \draw[->] (0,0) -- (6,0) node[right] {Component};
+   \draw[->] (0,0) -- (0,4) node[above] {Variance \%};
+   
+   % Data points (decreasing variance)
+   \foreach \x/\y in {1/3.5, 2/2.8, 3/1.8, 4/1.2, 5/0.7, 6/0.4}
+      \filldraw[blue!60] (\x,\y) circle (3pt);
+   
+   % Connecting line
+   \draw[thick, blue!60] (1,3.5) -- (2,2.8) -- (3,1.8) -- (4,1.2) -- (5,0.7) -- (6,0.4);
+   
+   % "Elbow" annotation
+   \draw[->, thick, red] (3.5,2.5) -- (3,1.8);
+   \node[right, red] at (3.5,2.5) {``Elbow''};
+   \node[below] at (3,-0.5) {\textit{Keep components before elbow}};
+   
+   % Axis labels
+   \foreach \x in {1,2,3,4,5,6}
+      \node[below] at (\x,-0.1) {\x};
+   \foreach \y/\label in {1/25, 2/50, 3/75, 4/100}
+      \node[left] at (-0.1,\y) {\label};
+
+The **elbow** indicates where adding more components gives diminishing returns. [web:6][web:9]
+
+---
+
+Strengths, Limitations, and When to Use PCA
+============================================
+
+Strengths ✅
+------------
+
+- **Reduces complexity** — fewer features to process
+- **Removes redundancy** — correlated features are combined
+- **Enables visualization** — project to 2D or 3D for plotting
+- **Speeds up algorithms** — fewer dimensions = faster computation
+- **Noise reduction** — minor components often contain noise
+
+[web:1][web:7]
+
+---
+
+Limitations ⚠️
+--------------
+
+1. **Linear method only** — assumes linear relationships between features
+2. **Interpretability loss** — principal components are combinations of original features (hard to explain)
+3. **Scaling sensitive** — requires feature normalization
+4. **Assumes variance = importance** — not always true (sometimes rare events matter)
+
+[web:1][web:7]
+
+.. admonition:: Try Thinking 🧠
+   :class: tip
+
+   If your goal is classification and the most important distinction happens in a low-variance direction, PCA might discard it! Think: separating red and blue marbles that differ only slightly in size (low variance) but greatly in color (not captured by PCA if color is a weak feature).
+
+---
+
+When to Use PCA
+---------------
+
+**✅ Good fit when:**
+
+- You have many correlated features
+- Visualization is important (reduce to 2D/3D)
+- You need faster computation
+- Data is approximately linear
+
+**❌ Not ideal when:**
+
+- Interpretability is critical (e.g., medical diagnosis)
+- Relationships are highly non-linear
+- Features are already independent
+- Low-variance features are actually important
+
+[web:1][web:7]
+
+---
+
+Self-Check Quiz: PCA Mastery ✅
+================================
+
+.. admonition:: Question 1 (Easy)
+   :class: note
+
+   **What is the main goal of PCA?**
+   
+   A) To classify data into categories  
+   B) To reduce the number of features while retaining information  
+   C) To increase the number of features  
+   D) To remove outliers from data  
+
+   **Answer:** B
+   
+   **Why?** PCA is a dimensionality reduction technique that creates fewer, more informative features from many original ones.
+
+---
+
+.. admonition:: Question 2 (Easy)
+   :class: note
+
+   **What does a principal component represent?**
+   
+   A) An original feature from the dataset  
+   B) A direction of maximum variance in the data  
+   C) The mean of all features  
+   D) The centroid of a cluster  
+
+   **Answer:** B
+   
+   **Explanation:** Principal components are new axes (directions) along which data varies the most.
+
+---
+
+.. admonition:: Question 3 (Moderate)
+   :class: note
+
+   **If PC1 explains 60% of variance and PC2 explains 25%, what does this mean?**
+   
+   A) We can discard all other components  
+   B) Together they capture 85% of the data's variation  
+   C) PC2 is not useful  
+   D) The data is two-dimensional  
+
+   **Answer:** B
+   
+   **Explanation:** Variance percentages are additive. Keeping PC1 and PC2 retains 85% of the original information, making it a good approximation if the remaining 15% is acceptable loss.
+
+---
+
+.. admonition:: Question 4 (Moderate)
+   :class: note
+
+   **Why must features be standardized (normalized) before PCA?**
+   
+   A) PCA requires all values to be positive  
+   B) Features with larger scales will dominate variance calculations  
+   C) PCA only works with values between 0 and 1  
+   D) Standardization is not necessary  
+
+   **Answer:** B
+   
+   **Explanation:** If "income" ranges from 10,000-100,000 and "age" ranges from 20-60, income will dominate variance calculations simply due to scale. Standardization (mean=0, std=1) ensures all features contribute fairly.
+
+---
+
+.. admonition:: Question 5 (Challenging)
+   :class: note
+
+   **A dataset has 50 features. After PCA, you find that 5 components explain 95% of variance. What should you conclude?**
+   
+   A) The original 50 features were all important  
+   B) Most features were redundant or correlated  
+   C) PCA failed because it reduced too much  
+   D) The data is low quality  
+
+   **Answer:** B
+   
+   **Explanation:** If 5 components capture 95% of variance from 50 features, the original features were highly correlated or redundant. PCA successfully identified the core 5 "directions" that encode nearly all information. This is a great outcome for dimensionality reduction!
+
+---
+
+What's Next?
+============
+
+You've conquered dimensionality reduction! Now let's discover hidden relationships in transactional data.
+
+➡️ **Next Chapter:** :doc:`../apriori/index` — Learn how Apriori finds association rules in market baskets.
+
+---
+
+.. seealso::
+   
+   **Related Concepts:**
+   
+   - :doc:`../glossary` — Terms like "eigenvector," "covariance," and "variance"
+   - :doc:`../summary/index` — Compare PCA with clustering methods

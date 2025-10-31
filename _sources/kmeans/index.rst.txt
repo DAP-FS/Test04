@@ -1,0 +1,465 @@
+===========================
+K-Means Clustering
+===========================
+
+.. admonition:: Chapter Goal 🎯
+   :class: important
+
+   Master how K-Means clustering groups similar data points together by iteratively refining cluster centers (centroids).
+
+---
+
+Intuitive Understanding
+========================
+
+The Fruit Grouping Story 🍎🍊🍇
+-------------------------------
+
+Imagine you're organizing a fruit stand. You have:
+
+- Red apples (small, round)
+- Green apples (medium, round)
+- Oranges (medium, round, orange)
+- Grapes (tiny, clustered, purple)
+- Watermelons (large, oval)
+
+**Your task:** Group similar fruits together — but no one told you what "similar" means!
+
+You might naturally create groups based on:
+
+- **Size** (small vs. large)
+- **Color** (red vs. green vs. purple)
+- **Shape** (round vs. oval)
+
+This is exactly what K-Means does with data points! It groups items so that:
+
+✅ Items **within** a group are similar  
+✅ Items **between** groups are different
+
+[web:1][web:7]
+
+.. tip:: Key Intuition 💡
+   
+   **K-Means finds K groups (clusters) where each data point belongs to the cluster with the nearest center (centroid).**
+
+---
+
+Visual: Clusters Forming Around Centroids
+------------------------------------------
+
+.. tikz:: Data points converging to cluster centroids
+   :align: center
+
+   % Define styles
+   \tikzstyle{datapoint}=[circle, draw=black, fill=blue!30, inner sep=2pt]
+   \tikzstyle{centroid}=[circle, draw=red!80, fill=red!40, inner sep=4pt, line width=2pt]
+   
+   % Cluster 1 (bottom-left)
+   \node[centroid] (c1) at (1,1) {\textbf{C₁}};
+   \node[datapoint] at (0.5,0.5) {};
+   \node[datapoint] at (1.2,0.8) {};
+   \node[datapoint] at (0.8,1.3) {};
+   \node[datapoint] at (1.5,1.2) {};
+   
+   % Cluster 2 (top-right)
+   \node[centroid] (c2) at (5,4) {\textbf{C₂}};
+   \node[datapoint] at (4.5,3.7) {};
+   \node[datapoint] at (5.3,4.2) {};
+   \node[datapoint] at (5.1,3.5) {};
+   \node[datapoint] at (5.5,4.3) {};
+   
+   % Cluster 3 (middle-right)
+   \node[centroid] (c3) at (5,1.5) {\textbf{C₃}};
+   \node[datapoint] at (4.7,1.2) {};
+   \node[datapoint] at (5.4,1.6) {};
+   \node[datapoint] at (5.2,1.8) {};
+   \node[datapoint] at (4.9,1.0) {};
+   
+   % Labels
+   \node[below] at (1,0) {\textbf{Cluster 1}};
+   \node[above] at (5,4.5) {\textbf{Cluster 2}};
+   \node[below] at (5,0.5) {\textbf{Cluster 3}};
+   
+   % Legend
+   \node[datapoint] at (6.5,4.5) {};
+   \node[right] at (6.7,4.5) {Data Point};
+   \node[centroid] at (6.5,4) {};
+   \node[right] at (6.7,4) {Centroid};
+
+Notice how data points naturally cluster around their nearest centroid (red circles). [web:6][web:9]
+
+---
+
+The K-Means Process: A Visual Story
+====================================
+
+K-Means works through four repeating steps — like a dance where partners find their perfect group!
+
+Step 1: Initialize — Choose Starting Points
+--------------------------------------------
+
+**What happens:** Randomly place K centroids in the data space.
+
+**Analogy:** Drop K flags randomly on a map where people are standing.
+
+.. tikz:: Random initialization of centroids
+   :align: center
+
+   % Scattered data points
+   \foreach \x/\y in {0.5/0.5, 1/2, 0.8/1.5, 2/0.8, 4.5/3.5, 5/4, 4.8/3.2, 5.5/4.2, 4/1, 5.2/1.5, 5.5/1.8}
+      \node[circle, draw, fill=gray!30, inner sep=2pt] at (\x,\y) {};
+   
+   % Random initial centroids (not optimally placed)
+   \node[circle, draw=red, fill=red!40, inner sep=4pt, line width=2pt] at (2,3) {\textbf{C₁}};
+   \node[circle, draw=red, fill=red!40, inner sep=4pt, line width=2pt] at (3,1) {\textbf{C₂}};
+   \node[circle, draw=red, fill=red!40, inner sep=4pt, line width=2pt] at (4.5,2.5) {\textbf{C₃}};
+   
+   \node[below] at (3,-0.5) {\textit{Initial (random) centroids}};
+
+[web:6][web:9]
+
+---
+
+Step 2: Assignment — Each Point Finds Its Nearest Centroid
+-----------------------------------------------------------
+
+**What happens:** Every data point calculates distance to each centroid and joins the closest one.
+
+**Analogy:** Each person walks to the nearest flag.
+
+.. tikz:: Points assigned to nearest centroids
+   :align: center
+
+   % Cluster 1 (blue)
+   \foreach \x/\y in {0.5/0.5, 1/2, 0.8/1.5, 2/0.8}
+      \node[circle, draw, fill=blue!40, inner sep=2pt] at (\x,\y) {};
+   \node[circle, draw=red, fill=red!40, inner sep=4pt] at (1,1.2) {\textbf{C₁}};
+   
+   % Cluster 2 (green)
+   \foreach \x/\y in {4.5/3.5, 5/4, 4.8/3.2, 5.5/4.2}
+      \node[circle, draw, fill=green!40, inner sep=2pt] at (\x,\y) {};
+   \node[circle, draw=red, fill=red!40, inner sep=4pt] at (5,3.7) {\textbf{C₂}};
+   
+   % Cluster 3 (orange)
+   \foreach \x/\y in {4/1, 5.2/1.5, 5.5/1.8}
+      \node[circle, draw, fill=orange!40, inner sep=2pt] at (\x,\y) {};
+   \node[circle, draw=red, fill=red!40, inner sep=4pt] at (5,1.5) {\textbf{C₃}};
+   
+   \node[below] at (3,-0.5) {\textit{Points assigned to nearest centroid}};
+
+Each color represents membership in a cluster. [web:6][web:9]
+
+---
+
+Step 3: Update — Centroids Move to Cluster Centers
+---------------------------------------------------
+
+**What happens:** Each centroid moves to the average (mean) position of all points assigned to it.
+
+**Analogy:** Each flag moves to the center of the group around it.
+
+.. math::
+
+   \mu_j = \frac{1}{|C_j|} \sum_{x_i \in C_j} x_i
+
+Where:
+
+- \( \mu_j \) = new position of centroid \( j \)
+- \( C_j \) = set of points in cluster \( j \)
+- \( |C_j| \) = number of points in cluster \( j \)
+
+[web:1][web:7]
+
+.. tikz:: Centroids moving toward cluster means
+   :align: center
+
+   % Cluster 1
+   \foreach \x/\y in {0.5/0.5, 1/2, 0.8/1.5, 2/0.8}
+      \node[circle, draw, fill=blue!40, inner sep=2pt] at (\x,\y) {};
+   \node[circle, draw=red, fill=red!40, inner sep=4pt] (old1) at (1,1.2) {};
+   \node[circle, draw=green!70, fill=green!40, inner sep=4pt] (new1) at (1.1,1.2) {\textbf{C₁}};
+   \draw[->, thick, dashed] (old1) -- (new1);
+   
+   % Cluster 2
+   \foreach \x/\y in {4.5/3.5, 5/4, 4.8/3.2, 5.5/4.2}
+      \node[circle, draw, fill=green!40, inner sep=2pt] at (\x,\y) {};
+   \node[circle, draw=red, fill=red!40, inner sep=4pt] (old2) at (5,3.7) {};
+   \node[circle, draw=green!70, fill=green!40, inner sep=4pt] (new2) at (5,3.75) {\textbf{C₂}};
+   \draw[->, thick, dashed] (old2) -- (new2);
+   
+   \node[below] at (3,-0.5) {\textit{Centroids shift to mean position}};
+
+The dashed arrows show centroid movement. [web:6][web:9]
+
+---
+
+Step 4: Repeat — Until Convergence
+-----------------------------------
+
+**What happens:** Repeat Steps 2 and 3 until centroids stop moving (or move very little).
+
+**Stopping criteria:**
+
+- Centroids don't change position
+- Maximum iterations reached
+- Changes fall below a threshold
+
+.. admonition:: Convergence Guarantee ✅
+   :class: tip
+
+   K-Means **always converges** because the objective function (total distance) decreases with each iteration and has a lower bound.
+
+[web:1][web:7]
+
+---
+
+Mathematical Formulation
+=========================
+
+The Goal: Minimize Within-Cluster Variance
+-------------------------------------------
+
+K-Means aims to minimize the **total squared distance** between points and their assigned centroids:
+
+.. math::
+
+   J = \sum_{j=1}^{K} \sum_{x_i \in C_j} \| x_i - \mu_j \|^2
+
+Where:
+
+- \( J \) = objective function (cost to minimize)
+- \( K \) = number of clusters
+- \( C_j \) = set of points in cluster \( j \)
+- \( x_i \) = data point \( i \)
+- \( \mu_j \) = centroid of cluster \( j \)
+- \( \| x_i - \mu_j \| \) = Euclidean distance between point and centroid
+
+[web:1][web:7]
+
+**Intuition:** We want points to be as close as possible to their cluster center.
+
+---
+
+Distance Calculation (Euclidean Distance)
+------------------------------------------
+
+For two points in 2D space \( x_i = (x_1, x_2) \) and \( \mu_j = (\mu_1, \mu_2) \):
+
+.. math::
+
+   \| x_i - \mu_j \| = \sqrt{(x_1 - \mu_1)^2 + (x_2 - \mu_2)^2}
+
+**Example:**
+
+- Point: \( (3, 4) \)
+- Centroid: \( (0, 0) \)
+- Distance: \( \sqrt{(3-0)^2 + (4-0)^2} = \sqrt{9 + 16} = 5 \)
+
+[web:1]
+
+---
+
+Understanding Centroid Movement
+================================
+
+Why Do Centroids Move?
+-----------------------
+
+Centroids move to the **arithmetic mean** of their assigned points because that position minimizes the sum of squared distances — it's the optimal "center" of the group. [web:1][web:7]
+
+.. admonition:: Did You Know? 🤔
+   :class: note
+
+   The mean minimizes squared distances (L2 loss), while the median minimizes absolute distances (L1 loss). K-Means uses L2 for mathematical convenience.
+
+---
+
+Visual: Centroid Shift Over Iterations
+---------------------------------------
+
+.. tikz:: Centroid trajectory across iterations
+   :align: center
+
+   % Initial position
+   \node[circle, draw=red, fill=red!20, inner sep=3pt] (start) at (2,3) {Start};
+   
+   % Iteration 1
+   \node[circle, draw=orange, fill=orange!30, inner sep=3pt] (iter1) at (2.5,2.5) {1};
+   \draw[->, thick] (start) -- (iter1);
+   
+   % Iteration 2
+   \node[circle, draw=yellow!80!black, fill=yellow!40, inner sep=3pt] (iter2) at (3,2.2) {2};
+   \draw[->, thick] (iter1) -- (iter2);
+   
+   % Iteration 3
+   \node[circle, draw=green!70!black, fill=green!40, inner sep=3pt] (iter3) at (3.3,2.0) {3};
+   \draw[->, thick] (iter2) -- (iter3);
+   
+   % Final (converged)
+   \node[circle, draw=blue!70, fill=blue!40, inner sep=4pt, line width=2pt] (final) at (3.5,1.9) {\textbf{Final}};
+   \draw[->, thick] (iter3) -- (final);
+   
+   % Data points (for context)
+   \foreach \x/\y in {3.2/1.7, 3.6/2.0, 3.4/2.2, 3.8/1.8}
+      \node[circle, draw, fill=gray!30, inner sep=1.5pt] at (\x,\y) {};
+   
+   \node[below] at (3,-0.5) {\textit{Centroid converges toward data center}};
+
+Notice how movement gets smaller with each iteration until convergence. [web:6][web:9]
+
+---
+
+Strengths, Limitations, and When to Use K-Means
+================================================
+
+Strengths ✅
+------------
+
+- **Simple and intuitive** — easy to understand and implement
+- **Fast and scalable** — works well with large datasets
+- **Guaranteed convergence** — always reaches a solution
+- **Works well with spherical clusters** — when clusters are roughly circular/spherical
+
+[web:1][web:7]
+
+---
+
+Limitations ⚠️
+--------------
+
+1. **Must specify K in advance** — need to know/guess the number of clusters
+2. **Sensitive to initialization** — different starting points can give different results
+3. **Assumes spherical clusters** — struggles with elongated or irregular shapes
+4. **Sensitive to outliers** — extreme points can distort centroids
+5. **Euclidean distance assumption** — may not work well with high-dimensional data
+
+[web:1][web:7]
+
+.. admonition:: Try Thinking 🧠
+   :class: tip
+
+   If your data has crescent-shaped or ring-shaped clusters, K-Means will struggle. Can you think why?
+   
+   **Hint:** K-Means draws circular boundaries around centroids!
+
+---
+
+When to Use K-Means
+-------------------
+
+**✅ Good fit when:**
+
+- Clusters are roughly spherical
+- Dataset size is large (efficiency matters)
+- You have a reasonable estimate for K
+- Features are on similar scales (or normalized)
+
+**❌ Not ideal when:**
+
+- Clusters have complex shapes
+- Data has many outliers
+- Number of clusters is completely unknown
+- Clusters have very different sizes/densities
+
+[web:1][web:7]
+
+---
+
+Self-Check Quiz: K-Means Mastery ✅
+===================================
+
+.. admonition:: Question 1 (Easy)
+   :class: note
+
+   **What does K represent in K-Means?**
+   
+   A) The number of features in the dataset  
+   B) The number of clusters to create  
+   C) The number of iterations to run  
+   D) The dimensionality of the data  
+
+   **Answer:** B
+   
+   **Why?** K is a hyperparameter specifying how many clusters (groups) to form.
+
+---
+
+.. admonition:: Question 2 (Easy)
+   :class: note
+
+   **What is a centroid?**
+   
+   A) The data point farthest from the center  
+   B) The mean (average) position of points in a cluster  
+   C) The first data point in each cluster  
+   D) A randomly selected point  
+
+   **Answer:** B
+   
+   **Explanation:** Centroid = center of a cluster, calculated as the mean of all points assigned to it.
+
+---
+
+.. admonition:: Question 3 (Moderate)
+   :class: note
+
+   **In which step do data points change their cluster membership?**
+   
+   A) Initialization  
+   B) Assignment step  
+   C) Update step  
+   D) Convergence check  
+
+   **Answer:** B
+   
+   **Explanation:** During assignment, each point recalculates distances to all centroids and joins the nearest one, potentially switching clusters.
+
+---
+
+.. admonition:: Question 4 (Moderate)
+   :class: note
+
+   **Why might K-Means give different results on different runs?**
+   
+   A) The algorithm is non-deterministic in its updates  
+   B) Random initialization of centroids can lead to different local minima  
+   C) The data changes between runs  
+   D) Mathematical errors accumulate  
+
+   **Answer:** B
+   
+   **Explanation:** K-Means is sensitive to initialization. Different starting positions can converge to different (but locally optimal) solutions. This is why running K-Means multiple times with different initializations is common practice.
+
+---
+
+.. admonition:: Question 5 (Challenging)
+   :class: note
+
+   **A dataset has two crescent-shaped clusters that interlock. Will K-Means successfully separate them?**
+   
+   A) Yes, because K-Means always finds the true clusters  
+   B) No, because K-Means assumes spherical (circular) cluster boundaries  
+   C) Yes, if we choose K = 2  
+   D) No, because the data is two-dimensional  
+
+   **Answer:** B
+   
+   **Explanation:** K-Means uses Euclidean distance and assumes clusters are convex and spherical. Crescent shapes violate this assumption, causing K-Means to create incorrect circular boundaries that split both crescents rather than separating them cleanly.
+
+---
+
+What's Next?
+============
+
+You've mastered clustering! Now let's explore reducing complexity while preserving information.
+
+➡️ **Next Chapter:** :doc:`../pca/index` — Learn how PCA simplifies high-dimensional data.
+
+---
+
+.. seealso::
+   
+   **Related Concepts:**
+   
+   - :doc:`../glossary` — Key terms like "centroid" and "convergence"
+   - :doc:`../summary/index` — Compare K-Means with other algorithms
